@@ -2,6 +2,7 @@ import type { ModuleDef } from "../types";
 import { custom } from "./custom";
 import { header } from "./header";
 import { player } from "./player";
+import { versions } from "./versions";
 
 export const voiranime: ModuleDef = {
   id: "voiranime",
@@ -12,6 +13,7 @@ export const voiranime: ModuleDef = {
   replaceSiteStyles: true,
   // …sauf les polices d'icônes du site (Font Awesome, Ionicons, ct-icon)
   keepStylesheets: ["/themes/madara/app/lib/fontawesome/", "/themes/madara/css/fonts/"],
+  cacheUse: "versions VF / VOSTFR existantes",
   features: [
     {
       id: "theme",
@@ -22,6 +24,7 @@ export const voiranime: ModuleDef = {
     },
     header,
     player,
+    versions,
     custom,
   ],
 };

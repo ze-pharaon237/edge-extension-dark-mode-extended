@@ -5,6 +5,7 @@ import { useEffect, useState } from "preact/hooks";
 import { MODULES, getModule } from "../modules";
 import type { ModuleDef, OptionDef, OptionValue, OptionValues } from "../modules/types";
 import { removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
+import { cacheClear, cacheStats } from "../shared/cache";
 import { normalizeDomain } from "../shared/domains";
 import { LOG_LEVELS, type LogLevel } from "../shared/log";
 import { LIST_MAX_ITEMS, LIST_MAX_LENGTH, cleanList, updateSettings, type Settings } from "../shared/settings";
@@ -280,7 +281,43 @@ function GeneralPage(props: { settings: Settings }) {
         onChange={setApplyByDefault}
       />
       {error && <span class="error">{error}</span>}
+
+      <h2>Caches</h2>
+      <CachePanel />
     </>
+  );
+}
+
+/** Cache local, module par module : contenu, taille, bouton pour le vider. */
+function CachePanel() {
+  return (
+    <>
+      <p class="dim">Résultats de requêtes gardés en mémoire par les modules, purgés automatiquement.</p>
+      {MODULES.filter((m) => m.cacheUse).map((m) => (
+        <ModuleCache key={m.id} module={m} />
+      ))}
+    </>
+  );
+}
+
+function ModuleCache(props: { module: ModuleDef }) {
+  const { module } = props;
+  const scope = `${module.id}:`;
+  const [stats, setStats] = useState<{ count: number; bytes: number } | null>(null);
+  const refresh = () => void cacheStats(scope).then(setStats);
+  useEffect(refresh, []);
+  return (
+    <div class="row">
+      <span class="grow">
+        Module {module.name} : {module.cacheUse}
+        <small class="block dim">
+          {stats ? `${stats.count} entrée(s), ${(stats.bytes / 1024).toFixed(1)} Ko` : "…"}
+        </small>
+      </span>
+      <button type="button" disabled={!stats?.count} onClick={() => void cacheClear(scope).then(refresh)}>
+        Vider le cache {module.name}
+      </button>
+    </div>
   );
 }
 

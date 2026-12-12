@@ -1,0 +1,40 @@
+/* Bouton VF / VOSTFR (ajouté par scripts/versions.ts). Avec le thème : style du thème ;
+   sans lui, les classes du site (btn, c-btn) suffisent. */
+
+&:not([data-dme-off-voiranime-theme]) {
+  /* Page épisode : entre le choix de l'épisode et « Next » (Prev 1, listes 2, Next 3) */
+  #manga-reading-nav-foot .wp-manga-nav .dme-va-version {
+    order: 2;
+    padding: calc(11 * var(--va-u)) calc(22 * var(--va-u));
+    background: var(--va-surface);
+    border: 1px solid var(--va-accent);
+    border-radius: var(--va-pill);
+    color: var(--va-accent);
+    font-size: calc(15 * var(--va-u));
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background: var(--va-accent-soft);
+      color: var(--va-text);
+    }
+  }
+
+  /* Fiche anime : plus petit, à droite de « Dernier EP » */
+  #init-links .c-btn.dme-va-version {
+    align-self: center;
+    padding: calc(9 * var(--va-u)) calc(20 * var(--va-u));
+    background: rgb(255 255 255 / 6%);
+    border-color: rgb(255 255 255 / 20%);
+    box-shadow: none;
+    color: var(--va-text-dim);
+    font-size: calc(14 * var(--va-u));
+    letter-spacing: 0.06em;
+
+    &:hover {
+      background: rgb(255 255 255 / 14%);
+      color: var(--va-text);
+    }
+  }
+}

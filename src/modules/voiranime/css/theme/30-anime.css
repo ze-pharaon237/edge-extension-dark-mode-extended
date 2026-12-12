@@ -298,7 +298,8 @@
       transform: translateY(calc(-2 * var(--va-u)));
     }
 
-    &:last-child {
+    /* « Dernier EP » (les identifiants du site sont inversés) */
+    &#btn-read-first {
       background: var(--va-accent);
       border-color: var(--va-accent);
       color: var(--va-on-accent);

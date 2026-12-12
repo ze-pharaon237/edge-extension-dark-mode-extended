@@ -62,5 +62,7 @@ export interface ModuleDef {
    * d'adresse, cherchés tels quels dans l'URL de la feuille.
    */
   keepStylesheets?: string[];
+  /** Ce que le module garde en cache (clés « <id>:… »), affiché dans les options. */
+  cacheUse?: string;
   features: FeatureDef[];
 }
