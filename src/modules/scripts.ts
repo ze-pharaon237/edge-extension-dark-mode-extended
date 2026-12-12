@@ -8,6 +8,8 @@ import { themesFeature as voiranimeThemes } from "./voiranime/scripts/themes";
 import { playerFeature as voiranimePlayer } from "./voiranime/scripts/player";
 import { theme as voiranimeTheme } from "./voiranime/scripts/theme";
 import { versionsFeature as voiranimeVersions } from "./voiranime/scripts/versions";
+import { keysFeature as voiranimeKeys } from "./voiranime/scripts/keys";
+import { totopFeature as voiranimeTotop } from "./voiranime/scripts/totop";
 
 export const FEATURE_SCRIPTS: Record<string, Record<string, FeatureScript>> = {
   voiranime: {
@@ -18,5 +20,7 @@ export const FEATURE_SCRIPTS: Record<string, Record<string, FeatureScript>> = {
     animeinfo: voiranimeAnimeInfo,
     characters: voiranimeCast,
     themes: voiranimeThemes,
+    keys: voiranimeKeys,
+    totop: voiranimeTotop,
   },
 };

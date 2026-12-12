@@ -3,10 +3,20 @@
 import { Fragment, render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { MODULES, getModule } from "../modules";
-import type { CacheUse, FeatureAccess, ModuleDef, OptionCondition, OptionDef, OptionValue, OptionValues } from "../modules/types";
+import type {
+  CacheUse,
+  FeatureAccess,
+  FeatureDef,
+  ModuleDef,
+  OptionCondition,
+  OptionDef,
+  OptionValue,
+  OptionValues,
+} from "../modules/types";
 import { onAccessChanged, removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
 import { cacheClear, cacheStats } from "../shared/cache";
 import { normalizeDomain } from "../shared/domains";
+import { comboKey, keyCombo, keyLabel } from "../shared/keys";
 import { LOG_LEVELS, type LogLevel } from "../shared/log";
 import {
   LIST_MAX_ITEMS,
@@ -270,15 +280,112 @@ function OrderOption(props: {
   );
 }
 
+/** Raccourci clavier : clic, puis appui sur la touche voulue (Échap annule). */
+function KeyOption(props: {
+  option: Extract<OptionDef, { type: "key" }>;
+  value: string;
+  disabled: boolean;
+  /** Réglage qui utilise déjà cette combinaison, s'il y en a un. */
+  takenBy: (combo: string) => string | null;
+  /** Raccourci du site que cette combinaison remplace, s'il y en a un. */
+  replaces: (combo: string) => string | null;
+  onChange: (combo: string) => void;
+}) {
+  const { option, value, disabled, onChange } = props;
+  const [recording, setRecording] = useState(false);
+  const [error, setError] = useState("");
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!recording) return;
+    // Tab : on quitte le champ, comme d'habitude
+    if (e.key === "Tab") return setRecording(false);
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape") return setRecording(false);
+    const combo = keyCombo(e);
+    if (!combo) return; // modificateur seul : on attend la touche
+    const other = props.takenBy(combo);
+    setRecording(false);
+    if (other) return setError(`${keyLabel(combo)} est déjà utilisé par « ${other} ».`);
+    setError("");
+    onChange(combo);
+  };
+
+  const replaced = value ? props.replaces(value) : null;
+  return (
+    <div class="row key-option">
+      <span class="grow">
+        {option.label}
+        {option.hint && <small class="block dim">{option.hint}</small>}
+        {replaced && <small class="block warn">Remplace le raccourci du site : {replaced}.</small>}
+        {error && <small class="block error">{error}</small>}
+      </span>
+      {value !== option.default && (
+        <button type="button" disabled={disabled} onClick={() => (setError(""), onChange(option.default))}>
+          Par défaut
+        </button>
+      )}
+      {value && (
+        <button type="button" disabled={disabled} onClick={() => (setError(""), onChange(""))}>
+          Aucun
+        </button>
+      )}
+      <button
+        type="button"
+        class={`key-input${recording ? " recording" : ""}`}
+        aria-label={`${option.label} : ${keyLabel(value)}. Cliquer puis appuyer sur la touche voulue.`}
+        disabled={disabled}
+        onClick={() => (setError(""), setRecording(true))}
+        onKeyDown={onKeyDown}
+        onBlur={() => setRecording(false)}
+      >
+        {recording ? "Appuie sur une touche…" : <kbd class={value ? "" : "dim"}>{keyLabel(value)}</kbd>}
+      </button>
+    </div>
+  );
+}
+
+/** Raccourcis propres au site, en lecture seule (coupés si leur case est décochée). */
+function SiteKeys(props: { siteKeys: NonNullable<FeatureDef["siteKeys"]>; off: boolean }) {
+  const { siteKeys, off } = props;
+  return (
+    <>
+      <h4 class="option-section">{siteKeys.title}</h4>
+      <ul class="list site-keys">
+        {siteKeys.keys.map((k) => (
+          <li class={`row${off ? " dim" : ""}`} key={k.combo}>
+            <kbd>{keyLabel(k.combo)}</kbd>
+            <span class="grow">
+              {k.label}
+              {off && " (coupé)"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 function FeatureOptions(props: {
   options: OptionDef[];
+  siteKeys?: FeatureDef["siteKeys"];
   values: OptionValues;
   disabled: boolean;
   onChange: (id: string, value: OptionValue) => void;
 }) {
-  const { values, onChange } = props;
+  const { values, onChange, siteKeys } = props;
+  // Raccourcis du site coupés par leur case (sans effet quand la fonctionnalité est coupée)
+  const siteKeysCut = !!siteKeys?.toggle && values[siteKeys.toggle] === false;
+  const takenBy = (id: string) => (combo: string) =>
+    props.options.find((o) => o.type === "key" && o.id !== id && values[o.id] === combo)?.label ?? null;
+  const replaces = (combo: string) => {
+    if (!siteKeys || siteKeysCut) return null;
+    const k = siteKeys.keys.find((k) => k.combo === combo || (k.anyModifier && comboKey(k.combo) === comboKey(combo)));
+    return k ? `${keyLabel(k.combo)} (${k.label.toLowerCase()})` : null;
+  };
   return (
     <div class="feature-options">
+      {siteKeys && <SiteKeys siteKeys={siteKeys} off={siteKeysCut && !props.disabled} />}
       {props.options.map((o) => {
         // Réglage grisé quand la fonctionnalité est coupée ou que sa condition n'est pas remplie
         const disabled = props.disabled || !conditionMet(o.requires, values);
@@ -300,6 +407,20 @@ function FeatureOptions(props: {
             <Fragment key={o.id}>
               {section}
               <OrderOption option={o} value={values[o.id]!} disabled={disabled} onChange={(v) => onChange(o.id, v)} />
+            </Fragment>
+          );
+        if (o.type === "key")
+          return (
+            <Fragment key={o.id}>
+              {section}
+              <KeyOption
+                option={o}
+                value={String(values[o.id] ?? "")}
+                disabled={disabled}
+                takenBy={takenBy(o.id)}
+                replaces={replaces}
+                onChange={(v) => onChange(o.id, v)}
+              />
             </Fragment>
           );
         if (o.type === "toggle")
@@ -544,9 +665,10 @@ function ModulePage(props: { module: ModuleDef; settings: Settings }) {
               disabled={!ms.enabled}
               onChange={(v) => set((s) => (s.modules[module.id]!.features[f.id]!.enabled = v))}
             />
-            {f.options?.length ? (
+            {f.options?.length || f.siteKeys ? (
               <FeatureOptions
-                options={f.options}
+                options={f.options ?? []}
+                siteKeys={f.siteKeys}
                 values={ms.features[f.id]!.values}
                 disabled={!ms.enabled || !ms.features[f.id]!.enabled}
                 onChange={(id, value) => set((s) => (s.modules[module.id]!.features[f.id]!.values[id] = value))}

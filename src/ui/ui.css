@@ -384,3 +384,31 @@ select:disabled {
 .row.wrap {
   flex-wrap: wrap;
 }
+
+/* Raccourci clavier (réglage « key ») et raccourcis du site en lecture seule */
+kbd {
+  display: inline-block;
+  min-width: 2em;
+  padding: 1px 7px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font: 600 12px/1.5 var(--font);
+  text-align: center;
+}
+
+.key-option .key-input {
+  min-width: 11em;
+  padding: 3px 8px;
+  text-align: center;
+}
+
+.key-option .key-input.recording {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.site-keys kbd {
+  min-width: 2.4em;
+}

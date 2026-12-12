@@ -28,7 +28,18 @@ export type OptionDef =
    * Éléments fixes, chacun coché ou non, dans un ordre réglable. Valeur : tous les
    * identifiants dans l'ordre, précédés de « - » quand l'élément est décoché.
    */
-  | (OptionBase & { type: "order"; hint?: string; items: OrderItem[]; default: string[] });
+  | (OptionBase & { type: "order"; hint?: string; items: OrderItem[]; default: string[] })
+  /** Raccourci clavier (voir shared/keys.ts) ; "" : aucun. */
+  | (OptionBase & { type: "key"; hint?: string; default: string });
+
+/** Raccourci propre au site, affiché en lecture seule dans les options. */
+export interface SiteKey {
+  /** Combinaison (voir shared/keys.ts) */
+  combo: string;
+  label: string;
+  /** Le site réagit à cette touche quels que soient les modificateurs (Ctrl, Maj…). */
+  anyModifier?: boolean;
+}
 
 export interface OrderItem {
   id: string;
@@ -73,6 +84,11 @@ export interface FeatureDef {
   htmlAttrs?: (values: OptionValues) => Record<string, string>;
   /** Accès à un site tiers, demandé depuis les options. */
   access?: FeatureAccess;
+  /**
+   * Raccourcis clavier du site lui-même, montrés en lecture seule avant les réglages.
+   * `toggle` : réglage (case) qui les garde actifs ou les coupe.
+   */
+  siteKeys?: { title: string; keys: SiteKey[]; toggle?: string };
 }
 
 /** Une catégorie du cache d'un module (clés « <module>:<prefix>… »). */

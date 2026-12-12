@@ -1,0 +1,64 @@
+/* Bouton « retour en haut » (ajouté par scripts/totop.ts). Couleurs du thème quand il est
+   actif, valeurs de secours sinon. Caché tant que la page n'a pas défilé. */
+
+.dme-va-totop {
+  position: fixed;
+  right: max(16px, 2vw);
+  bottom: max(16px, 2vw);
+  z-index: 9990;
+  display: grid;
+  place-items: center;
+  width: calc(46 * var(--va-u, 1px));
+  height: calc(46 * var(--va-u, 1px));
+  min-width: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--va-surface-2, #1c1f2c) 85%, transparent);
+  border: 1px solid var(--va-border, #333950);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 40%);
+  color: var(--va-text-dim, #b0b5c7);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s,
+    visibility 0.25s,
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+
+  &[data-visible] {
+    opacity: 0.75;
+    visibility: visible;
+    transform: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+    background: var(--va-accent, #7289da);
+    border-color: var(--va-accent, #7289da);
+    color: var(--va-on-accent, #fff);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--va-text, #e6e8f0);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 55%;
+    height: 55%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    transition:
+      opacity 0.2s,
+      visibility 0.2s;
+  }
+}

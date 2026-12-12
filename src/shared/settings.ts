@@ -2,6 +2,7 @@
 // Les valeurs manquantes (nouveau module, nouvelle fonctionnalité) prennent leur défaut.
 import { MODULES, findModuleForHost } from "../modules";
 import type { FeatureDef, ModuleDef, OptionDef, OptionValue, OptionValues } from "../modules/types";
+import { isKeyCombo } from "./keys";
 import type { LogLevel } from "./log";
 
 export interface FeatureSettings {
@@ -44,6 +45,8 @@ function optionValue(o: OptionDef, saved: unknown): OptionValue {
       return Array.isArray(saved) ? cleanList(saved) : [...o.default];
     case "order":
       return cleanOrder(o.items, saved, o.default);
+    case "key":
+      return isKeyCombo(saved) ? saved : o.default;
   }
 }
 
