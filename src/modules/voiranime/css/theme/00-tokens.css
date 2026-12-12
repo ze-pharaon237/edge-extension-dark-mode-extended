@@ -1,27 +1,36 @@
-/* Couleurs et mesures du thème. Couleurs reprises de VoirAnime :
-   #7289da (accent : survols, onglets actifs), #111111 (en-tête, titres de blocs),
-   #252525 (surfaces), #940000 (étoiles des notes). */
+/* Couleurs et mesures du thème. Accent repris de VoirAnime (#7289da) ; fonds très
+   sombres légèrement bleutés, pour aller avec l'accent.
+   Mesures fluides : --va-u vaut 1px sur un écran de 1920 px de large, grandit avec la
+   largeur (jusqu'à 1.4px : 2560 px et plus, ultrawide compris) et descend à 0.85px sur
+   les petits écrans. Les tailles s'écrivent calc(N * var(--va-u)). */
 
 & {
   --va-accent: #7289da;
   --va-accent-soft: color-mix(in srgb, #7289da 18%, transparent);
-  --va-rating: #940000;
+  --va-star: #f2b544;
 
-  --va-bg: #0d0d0d;
-  --va-header: #111111;
-  --va-surface: #181818;
-  --va-surface-2: #252525;
-  --va-hover: #2c2c2c;
-  --va-border: #2a2a2a;
+  --va-bg: #0b0c12;
+  --va-header: rgb(11 12 18 / 97%);
+  --va-surface: #141620;
+  --va-surface-2: #1c1f2c;
+  --va-hover: #252939;
+  --va-border: #262a3a;
 
-  --va-text: #e4e4e4;
-  --va-text-dim: #a0a0a0;
-  --va-text-faint: #6f6f6f;
+  --va-text: #e6e8f0;
+  --va-text-dim: #a3a8bb;
+  --va-text-faint: #6c7186;
 
-  --va-radius: 6px;
-  --va-radius-lg: 10px;
+  --va-u: clamp(0.85px, 0.0521vw, 1.4px);
+
+  --va-radius: calc(6 * var(--va-u));
+  --va-radius-lg: calc(8 * var(--va-u));
+  --va-pill: 999px;
   --va-gap: 16px;
-  --va-container: 1320px;
+  /* Pleine largeur, avec des marges latérales proportionnelles */
+  --va-container: none;
+  --va-page-pad: max(16px, 4vw);
+  --va-nav-h: calc(88 * var(--va-u));
+  --va-card-min: calc(220 * var(--va-u));
   --va-font: system-ui, "Segoe UI", Roboto, sans-serif;
   --va-shadow: 0 8px 24px rgb(0 0 0 / 45%);
 }

@@ -1,0 +1,8 @@
+// Scripts en page des fonctionnalités : module -> fonctionnalité -> script.
+// Séparé de index.ts pour que le service worker n'embarque pas de code DOM.
+import type { FeatureScript } from "./types";
+import { theme as voiranimeTheme } from "./voiranime/scripts/theme";
+
+export const FEATURE_SCRIPTS: Record<string, Record<string, FeatureScript>> = {
+  voiranime: { theme: voiranimeTheme },
+};

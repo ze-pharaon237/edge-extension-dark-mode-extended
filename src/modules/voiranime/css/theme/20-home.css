@@ -1,0 +1,313 @@
+/* Accueil et listes d'animes :
+   - la barre latérale disparaît quand elle ne contient que la recherche (déjà dans
+     l'en-tête) et le contenu prend toute la largeur ;
+   - titre de section et onglets Tous / VOSTFR / VF ;
+   - cartes en grille d'affiches verticales : note en badge sur l'affiche, titre et
+     dernier épisode dessous. */
+
+.site-content {
+  padding: calc(28 * var(--va-u)) 0 calc(56 * var(--va-u));
+}
+
+/* --- Barre latérale ---
+   Sur VoirAnime, elle ne contient que la recherche (VF, VOSTFR), déjà dans l'en-tête. */
+
+.row:has(> .sidebar-col .asp_w_container) {
+  > .sidebar-col {
+    display: none;
+  }
+
+  > .main-col {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+/* --- Titre de section et onglets --- */
+
+.c-blog__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(12 * var(--va-u)) calc(20 * var(--va-u));
+  margin-bottom: calc(22 * var(--va-u));
+
+  h1 {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--va-u));
+    margin: 0;
+    font-size: calc(28 * var(--va-u));
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+
+    i {
+      color: var(--va-accent);
+      text-shadow: 0 0 calc(12 * var(--va-u)) var(--va-accent);
+    }
+
+    /* Trait lumineux jusqu'aux onglets */
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--va-accent), transparent);
+      opacity: 0.6;
+    }
+  }
+}
+
+.c-tabs-content {
+  display: flex;
+  padding: calc(3 * var(--va-u));
+  background: var(--va-surface);
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-pill);
+
+  a {
+    display: block;
+    padding: calc(8 * var(--va-u)) calc(20 * var(--va-u));
+    border-radius: var(--va-pill);
+    color: var(--va-text-dim);
+    font-size: calc(14 * var(--va-u));
+    font-weight: 700;
+    letter-spacing: 0.06em;
+
+    &:hover {
+      color: var(--va-text);
+    }
+  }
+
+  li.active a {
+    background: var(--va-accent);
+    color: #fff;
+  }
+}
+
+/* --- Grille d'affiches --- */
+
+.page-content-listing.item-default {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--va-card-min), 1fr));
+  gap: calc(40 * var(--va-u)) calc(22 * var(--va-u));
+
+  /* Les lignes de 2 du site disparaissent : chaque carte est une case de la grille */
+  .page-listing-item,
+  .page-listing-item > .row {
+    display: contents;
+  }
+
+  .page-listing-item > .row > [class*="col-"] {
+    flex: none;
+    max-width: none;
+    width: auto;
+    padding: 0;
+  }
+}
+
+.page-item-detail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--va-u));
+  height: 100%;
+
+  .item-thumb {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--va-radius-lg);
+    background: var(--va-surface);
+    box-shadow: 0 calc(6 * var(--va-u)) calc(18 * var(--va-u)) rgb(0 0 0 / 45%);
+    transition: box-shadow 0.25s;
+
+    a {
+      display: block;
+      height: 100%;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s;
+    }
+  }
+
+  /* Survol : la carte entière grandit, au-dessus de ses voisines */
+  transition: transform 0.25s;
+
+  &:hover {
+    z-index: 2;
+    transform: scale(1.06);
+
+    .item-thumb {
+      box-shadow:
+        0 0 0 2px var(--va-accent),
+        0 calc(18 * var(--va-u)) calc(40 * var(--va-u)) rgb(0 0 0 / 70%);
+    }
+
+    img {
+      transform: scale(1.04);
+    }
+  }
+
+  .item-summary {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--va-u));
+    padding: 0 2px;
+  }
+
+  .post-title h3 {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: calc(17 * var(--va-u));
+    font-weight: 600;
+    line-height: 1.3;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  /* Note : badge en haut à droite de l'affiche */
+  .meta-item.rating {
+    position: absolute;
+    top: calc(10 * var(--va-u));
+    right: calc(10 * var(--va-u));
+    z-index: 1;
+  }
+
+  .post-total-rating {
+    display: flex;
+    align-items: center;
+    padding: calc(4 * var(--va-u)) calc(10 * var(--va-u));
+    background: rgb(8 9 14 / 72%);
+    backdrop-filter: blur(calc(4 * var(--va-u)));
+    border-radius: var(--va-pill);
+    gap: calc(5 * var(--va-u));
+    font-size: calc(15 * var(--va-u));
+    font-weight: 700;
+
+    /* Une seule étoile du site, colorée */
+    i {
+      display: none;
+      color: var(--va-star);
+      font-size: calc(16 * var(--va-u));
+    }
+
+    i:first-of-type {
+      display: inline-block;
+    }
+  }
+
+  /* Dernier épisode seulement */
+  .chapter-item {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--va-u));
+    font-size: calc(14 * var(--va-u));
+
+    & + .chapter-item {
+      display: none;
+    }
+
+    .chapter a {
+      display: inline-block;
+      padding: calc(3 * var(--va-u)) calc(11 * var(--va-u));
+      background: var(--va-accent-soft);
+      border-radius: var(--va-pill);
+      color: var(--va-accent);
+      font-weight: 700;
+      white-space: nowrap;
+
+      &:hover {
+        background: var(--va-accent);
+        color: #fff;
+      }
+    }
+
+    .post-on {
+      min-width: 0;
+      overflow: hidden;
+      color: var(--va-text-faint);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+/* --- Pagination (WP-PageNavi) --- */
+
+.wp-pagenavi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: calc(6 * var(--va-u));
+  margin-top: calc(40 * var(--va-u));
+
+  a,
+  span {
+    display: grid;
+    place-items: center;
+    min-width: calc(38 * var(--va-u));
+    height: calc(38 * var(--va-u));
+    padding: 0 calc(12 * var(--va-u));
+    background: var(--va-surface);
+    border: 1px solid var(--va-border);
+    border-radius: var(--va-pill);
+    color: var(--va-text-dim);
+    font-size: calc(13 * var(--va-u));
+    font-weight: 600;
+  }
+
+  a:hover {
+    color: var(--va-text);
+    border-color: var(--va-accent);
+    background: var(--va-accent-soft);
+  }
+
+  .current {
+    background: var(--va-accent);
+    border-color: var(--va-accent);
+    color: #fff;
+  }
+
+  .pages,
+  .extend {
+    background: none;
+    border-color: transparent;
+    color: var(--va-text-faint);
+  }
+
+  .pages {
+    margin-right: calc(8 * var(--va-u));
+    font-weight: 400;
+  }
+}
+
+/* --- Suite de la liste (bouton « charger plus » du site) --- */
+
+.navigation-ajax {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(32 * var(--va-u));
+
+  .load-ajax {
+    padding: calc(10 * var(--va-u)) calc(28 * var(--va-u));
+    background: var(--va-surface);
+    border: 1px solid var(--va-border);
+    border-radius: var(--va-pill);
+    color: var(--va-text);
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--va-accent);
+      background: var(--va-accent-soft);
+    }
+  }
+}

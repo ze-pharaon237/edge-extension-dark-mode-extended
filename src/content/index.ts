@@ -4,7 +4,9 @@
 //   data-dme-off                      extension coupée, ou site exclu
 //   data-dme-off-<module>             module coupé
 //   data-dme-off-<module>-<fonction>  fonctionnalité coupée
-// Il active ou rétablit aussi, en direct, les styles d'origine du site.
+// Il active ou rétablit aussi, en direct, les styles d'origine du site, et démarre ou
+// arrête les scripts des fonctionnalités (modules/scripts.ts).
+import { FEATURE_SCRIPTS } from "../modules/scripts";
 import { createLogger, setLogLevel } from "../shared/log";
 import { MSG_SYNC } from "../shared/messages";
 import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
@@ -37,6 +39,15 @@ async function applySiteStyles(replace: boolean): Promise<void> {
   }
 }
 
+/** Démarre les scripts des fonctionnalités actives du module, arrête les autres. */
+function applyFeatureScripts(moduleId: string | null, active: (featureId: string) => boolean): void {
+  for (const [mId, scripts] of Object.entries(FEATURE_SCRIPTS))
+    for (const [fId, script] of Object.entries(scripts)) {
+      if (mId === moduleId && active(fId)) script.start();
+      else script.stop();
+    }
+}
+
 function apply(settings: Settings): void {
   setLogLevel(settings.logLevel);
   const state = siteState(settings, location.hostname);
@@ -44,6 +55,7 @@ function apply(settings: Settings): void {
   if (state.kind !== "module") {
     log.debug(`${location.hostname} :`, state.kind);
     void applySiteStyles(false);
+    applyFeatureScripts(null, () => false);
     return;
   }
   const { module, domain } = state;
@@ -51,6 +63,7 @@ function apply(settings: Settings): void {
   setFlag(`data-dme-off-${module.id}`, !ms.enabled);
   for (const f of module.features) setFlag(`data-dme-off-${module.id}-${f.id}`, !ms.features[f.id]?.enabled);
   void applySiteStyles(settings.enabled && ms.enabled && module.replaceSiteStyles);
+  applyFeatureScripts(module.id, (f) => settings.enabled && ms.enabled && !!ms.features[f]?.enabled);
   log.debug(`module ${module.name} (${domain}) :`, ms.enabled ? "actif" : "coupé");
 }
 

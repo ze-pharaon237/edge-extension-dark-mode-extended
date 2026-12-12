@@ -10,6 +10,7 @@
 
 .container {
   max-width: var(--va-container);
+  padding-inline: var(--va-page-pad);
 }
 
 .row {

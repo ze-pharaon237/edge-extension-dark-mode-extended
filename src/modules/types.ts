@@ -10,6 +10,16 @@ export interface FeatureDef {
   defaultEnabled: boolean;
 }
 
+/**
+ * Comportement en page d'une fonctionnalité (DOM, événements), en plus de son CSS.
+ * Démarré et arrêté en direct par le script commun : start() et stop() doivent pouvoir
+ * être appelés plusieurs fois et stop() doit tout remettre en état.
+ */
+export interface FeatureScript {
+  start(): void;
+  stop(): void;
+}
+
 export interface ModuleDef {
   /** Identifiant stable (réglages, attributs, dossier). */
   id: string;

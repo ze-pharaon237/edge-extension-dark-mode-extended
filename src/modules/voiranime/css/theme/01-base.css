@@ -17,6 +17,9 @@
 body {
   margin: 0;
   min-height: 100vh;
+  /* Halo de la couleur d'accent derrière l'en-tête */
+  background: radial-gradient(1400px 520px at 50% -160px, color-mix(in srgb, var(--va-accent) 18%, transparent), transparent)
+    no-repeat;
 }
 
 a {
