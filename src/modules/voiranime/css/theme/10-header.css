@@ -46,12 +46,16 @@
   height: var(--va-nav-h);
 }
 
+/* Le logo n'a pas de dimensions dans le HTML : hauteur fixe et ratio du logo actuel
+   (933 × 133) en attendant l'image, sinon sa largeur passe de 0 à sa vraie valeur au
+   chargement et décale le menu. Une fois chargée, l'image garde son propre ratio. */
 .wrap_branding .logo {
   display: block;
 
   img {
-    max-height: calc(var(--va-nav-h) * 0.42);
+    height: calc(var(--va-nav-h) * 0.42);
     width: auto;
+    aspect-ratio: auto 933 / 133;
   }
 }
 
@@ -524,6 +528,14 @@
 @media (min-width: 992px) {
   .search-navigation {
     display: none;
+  }
+
+  /* Place de la recherche réservée tant que le script ne l'a pas ajoutée (fin de
+     l'analyse de la page) : sinon le menu, centré dans la place libre, apparaît au
+     milieu puis se décale vers la gauche. Même base que .dme-va-search. */
+  .main-navigation_wrap:not(:has(.dme-va-search))::after {
+    content: "";
+    flex: 0 1 calc(540 * var(--va-u));
   }
 }
 

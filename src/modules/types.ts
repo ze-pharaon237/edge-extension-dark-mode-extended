@@ -5,9 +5,11 @@ export type OptionDef =
   /** Couleur #rrggbb */
   | { id: string; type: "color"; label: string; default: string }
   | { id: string; type: "toggle"; label: string; hint?: string; default: boolean }
-  | { id: string; type: "choice"; label: string; default: string; choices: { value: string; label: string }[] };
+  | { id: string; type: "choice"; label: string; default: string; choices: { value: string; label: string }[] }
+  /** Liste ordonnée de noms ; suggestions : noms proposés à l'ajout */
+  | { id: string; type: "list"; label: string; hint?: string; default: string[]; suggestions?: string[] };
 
-export type OptionValue = string | boolean;
+export type OptionValue = string | boolean | string[];
 export type OptionValues = Record<string, OptionValue>;
 
 export interface FeatureDef {

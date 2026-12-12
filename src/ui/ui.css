@@ -341,3 +341,19 @@ select:disabled {
   opacity: 0.5;
   cursor: default;
 }
+
+/* Liste ordonnée (réglage) */
+.list-option {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list-option .rank {
+  min-width: 1.5em;
+  text-align: right;
+}
+
+.row.wrap {
+  flex-wrap: wrap;
+}

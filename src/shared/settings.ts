@@ -40,7 +40,27 @@ function optionValue(o: OptionDef, saved: unknown): OptionValue {
       return typeof saved === "boolean" ? saved : o.default;
     case "choice":
       return o.choices.some((c) => c.value === saved) ? (saved as string) : o.default;
+    case "list":
+      return Array.isArray(saved) ? cleanList(saved) : [...o.default];
   }
+}
+
+export const LIST_MAX_ITEMS = 20;
+export const LIST_MAX_LENGTH = 40;
+
+/** Noms d'une liste : texte non vide, sans doublon (casse ignorée), longueur et nombre bornés. */
+export function cleanList(items: unknown[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of items) {
+    if (typeof item !== "string") continue;
+    const name = item.trim().slice(0, LIST_MAX_LENGTH);
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    out.push(name);
+    if (out.length >= LIST_MAX_ITEMS) break;
+  }
+  return out;
 }
 
 function featureSettings(f: FeatureDef, saved: Partial<FeatureSettings> | undefined): FeatureSettings {

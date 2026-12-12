@@ -7,7 +7,7 @@ import type { ModuleDef, OptionDef, OptionValue, OptionValues } from "../modules
 import { removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
 import { normalizeDomain } from "../shared/domains";
 import { LOG_LEVELS, type LogLevel } from "../shared/log";
-import { updateSettings, type Settings } from "../shared/settings";
+import { LIST_MAX_ITEMS, LIST_MAX_LENGTH, cleanList, updateSettings, type Settings } from "../shared/settings";
 import { Header, Switch, useAccess, useSettings } from "../ui/components";
 
 const set = (change: (s: Settings) => void) => void updateSettings(change);
@@ -79,6 +79,90 @@ function DomainList(props: {
 
 // --- Réglages d'une fonctionnalité ---
 
+/** Liste ordonnée : flèches pour déplacer, retrait, ajout libre ou depuis les suggestions. */
+function ListOption(props: {
+  option: Extract<OptionDef, { type: "list" }>;
+  items: string[];
+  disabled: boolean;
+  onChange: (items: string[]) => void;
+}) {
+  const { option, items, disabled, onChange } = props;
+  const [input, setInput] = useState("");
+  const has = (name: string) => items.some((i) => i.toLowerCase() === name.trim().toLowerCase());
+  const add = (name: string) => {
+    if (name.trim() && !has(name)) onChange(cleanList([...items, name]));
+  };
+  const move = (from: number, to: number) => {
+    const next = [...items];
+    next.splice(to, 0, ...next.splice(from, 1));
+    onChange(next);
+  };
+  const suggestions = (option.suggestions ?? []).filter((s) => !has(s));
+
+  return (
+    <div class="list-option">
+      <span>
+        {option.label}
+        {option.hint && <small class="block dim">{option.hint}</small>}
+      </span>
+      <ol class="list">
+        {items.map((item, i) => (
+          <li class="row" key={item}>
+            <span class="rank dim">{i + 1}</span>
+            <span class="grow">{item}</span>
+            <button type="button" aria-label={`Monter ${item}`} disabled={disabled || i === 0} onClick={() => move(i, i - 1)}>
+              ↑
+            </button>
+            <button
+              type="button"
+              aria-label={`Descendre ${item}`}
+              disabled={disabled || i === items.length - 1}
+              onClick={() => move(i, i + 1)}
+            >
+              ↓
+            </button>
+            <button type="button" disabled={disabled} onClick={() => onChange(items.filter((x) => x !== item))}>
+              Retirer
+            </button>
+          </li>
+        ))}
+        {!items.length && <li class="dim">Liste vide : sans effet.</li>}
+      </ol>
+      {suggestions.length > 0 && (
+        <div class="row wrap">
+          {suggestions.map((s) => (
+            <button type="button" key={s} disabled={disabled} onClick={() => add(s)}>
+              + {s}
+            </button>
+          ))}
+        </div>
+      )}
+      {items.length < LIST_MAX_ITEMS && (
+        <form
+          class="row"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add(input);
+            setInput("");
+          }}
+        >
+          <input
+            class="grow"
+            placeholder="Autre nom"
+            maxLength={LIST_MAX_LENGTH}
+            value={input}
+            disabled={disabled}
+            onInput={(e) => setInput(e.currentTarget.value)}
+          />
+          <button type="submit" disabled={disabled || !input.trim() || has(input)}>
+            Ajouter
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 function FeatureOptions(props: {
   options: OptionDef[];
   values: OptionValues;
@@ -89,6 +173,16 @@ function FeatureOptions(props: {
   return (
     <div class="feature-options">
       {props.options.map((o) => {
+        if (o.type === "list")
+          return (
+            <ListOption
+              key={o.id}
+              option={o}
+              items={Array.isArray(values[o.id]) ? (values[o.id] as string[]) : []}
+              disabled={disabled}
+              onChange={(items) => onChange(o.id, items)}
+            />
+          );
         if (o.type === "toggle")
           return (
             <Switch

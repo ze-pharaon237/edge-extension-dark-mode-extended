@@ -26,6 +26,11 @@
     .main-navigation_wrap:has(.search-open) .dme-va-search {
       display: flex;
     }
+
+    /* La recherche n'est pas dans la barre : pas de place à lui réserver */
+    .main-navigation_wrap::after {
+      content: none;
+    }
   }
 
   /* --- Une seule langue de recherche : sélecteur masqué --- */

@@ -1,6 +1,7 @@
 import type { ModuleDef } from "../types";
 import { custom } from "./custom";
 import { header } from "./header";
+import { player } from "./player";
 
 export const voiranime: ModuleDef = {
   id: "voiranime",
@@ -20,6 +21,7 @@ export const voiranime: ModuleDef = {
       defaultEnabled: true,
     },
     header,
+    player,
     custom,
   ],
 };
