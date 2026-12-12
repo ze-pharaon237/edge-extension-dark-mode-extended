@@ -1,0 +1,20 @@
+{
+  "name": "ngblays-dark-mode-extended",
+  "private": true,
+  "type": "module",
+  "description": "NgBlays - Dark Mode Extended: thème sombre avec des modules propres à chaque site. La version est dans src/manifest.json.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit && vitest run && node build.mjs"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

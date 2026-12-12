@@ -1,0 +1,23 @@
+/* Style de test 0.1.0 : sert seulement à vérifier qu'il n'y a pas de flash au
+   chargement. Le vrai thème arrive en 0.2.0.
+   Ce fichier est enveloppé au build (voir scopeCss dans build.mjs) : `&` désigne <html>,
+   les autres sélecteurs s'écrivent normalement. */
+
+& {
+  color-scheme: dark;
+  background: #121316 !important;
+}
+
+body,
+.site-content,
+.c-page-content,
+.main-col,
+.body-wrap,
+.wrap {
+  background: #121316 !important;
+  color: #d6d7da !important;
+}
+
+a {
+  color: #9db4d6 !important;
+}

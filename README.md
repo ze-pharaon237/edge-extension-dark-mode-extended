@@ -20,10 +20,50 @@ fonctionnalités propres au site, correctifs.
 Depuis le catalogue : https://ze-pharaon237.github.io/edge-catalogue/ (mises à jour
 automatiques), dès qu'une première version y est publiée.
 
+## Utilisation
+
+- **Popup** : interrupteur général et, pour le site courant, le module et ses
+  fonctionnalités. Sur un site inconnu, bouton « Ajouter » pour le rattacher à un module
+  (utile quand un site change d'adresse).
+- **Options** : réglages généraux et, par module, ses domaines (ajout, retrait, accès) et
+  ses fonctionnalités.
+- L'extension ne lit un site qu'après ton autorisation (bouton « Autoriser »).
+
 ## Développement
 
-- `develop` : travail en cours, testé en local (extension non empaquetée).
-- `main` : chaque merge dont la version du manifest augmente publie une release, signée
-  et ajoutée au catalogue automatiquement.
+Tout passe par Docker (Node 26) : rien à installer sur la machine.
 
-Les instructions de build arriveront avec le code.
+```bash
+./build.sh            # types, tests, puis build dans DIST_DIR
+./build.sh npm test   # une autre commande dans le conteneur
+```
+
+- **Dossier de sortie** : `DIST_DIR`, `./dist` par défaut. Pour le dev, le mettre dans un
+  fichier `.env.local` (non versionné), par exemple
+  `DIST_DIR=/mnt/c/Users/moi/edge-dev/dark-mode-extended`, puis le charger dans Edge
+  (`edge://extensions` → mode développeur → **Charger l'extension non empaquetée**).
+  Le dossier est vidé à chaque build ; par sécurité, un dossier non vide qui ne vient pas
+  d'un build est refusé.
+- **Version** : uniquement dans `src/manifest.json`.
+- **Branches** : `develop` pour le travail ; `main` publie une release (signée, ajoutée au
+  catalogue) quand la version du manifest augmente.
+
+```
+src/
+  manifest.json         permissions, version
+  background/           enregistre le CSS des modules et les règles réseau
+  content/              coupe ou rétablit le CSS en direct, sur la page
+  modules/<site>/       module.ts (domaines, fonctionnalités) + css/<fonctionnalité>.css
+  popup/ options/ ui/   interface (Preact)
+  shared/               réglages, domaines, accès, logs
+tests/                  vitest
+build.mjs               esbuild + copie ; enveloppe le CSS des modules
+```
+
+**CSS d'un module** : chaque fichier `css/<fonctionnalité>.css` est enveloppé au build
+pour pouvoir être coupé sans recharger la page. Les sélecteurs s'écrivent normalement ;
+`&` désigne `<html>`.
+
+## Licence
+
+[MIT](LICENSE).

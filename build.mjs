@@ -1,0 +1,114 @@
+// Construit l'extension dans DIST_DIR (./dist par défaut) :
+//   - un bundle esbuild autonome par point d'entrée ;
+//   - les pages HTML et le CSS de l'interface ;
+//   - le CSS des modules, enveloppé dans un sélecteur qui permet de le couper en direct
+//     (voir scopeCss) ;
+//   - public/ (icônes) et src/manifest.json tel quel (il porte la version).
+import { build } from "esbuild";
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+
+const root = path.dirname(new URL(import.meta.url).pathname);
+const src = path.join(root, "src");
+const outDir = path.resolve(root, process.env.DIST_DIR || "./dist");
+const MARKER = ".dme-dist";
+
+const log = (msg) => console.log(`[build] ${msg}`);
+
+// Sécurité : DIST_DIR est vidé à chaque build. On refuse un dossier qui contient
+// autre chose qu'un build précédent (pas de fichier MARKER).
+async function prepareOutDir() {
+  if (outDir === root || root.startsWith(outDir + path.sep) || outDir === path.parse(outDir).root) {
+    throw new Error(`DIST_DIR=${outDir} viderait le projet`);
+  }
+  const entries = await readdir(outDir).catch(() => null);
+  if (entries && entries.length && !entries.includes(MARKER)) {
+    throw new Error(`DIST_DIR=${outDir} n'est pas vide et ne vient pas d'un build : refusé`);
+  }
+  // On vide le contenu, pas le dossier : il peut être un point de montage
+  await mkdir(outDir, { recursive: true });
+  for (const name of entries ?? []) await rm(path.join(outDir, name), { recursive: true, force: true });
+  await writeFile(path.join(outDir, MARKER), "Dossier généré par build.mjs, vidé à chaque build.\n");
+}
+
+// Points d'entrée : source (relative à src/) -> sortie (relative à DIST_DIR)
+const entries = {
+  "background/index.ts": "background.js",
+  "content/index.ts": "content.js",
+  "popup/popup.tsx": "popup/popup.js",
+  "options/options.tsx": "options/options.js",
+};
+
+const statics = {
+  "popup/popup.html": "popup/popup.html",
+  "options/options.html": "options/options.html",
+  "ui/ui.css": "ui/ui.css",
+};
+
+/**
+ * Enveloppe le CSS d'une fonctionnalité pour pouvoir la couper sans recharger la page :
+ * le content script pose data-dme-off, data-dme-off-<module> ou
+ * data-dme-off-<module>-<fonctionnalité> sur <html>. Grâce à l'imbrication CSS, les
+ * sélecteurs du fichier s'écrivent normalement ; `&` désigne <html>.
+ */
+function scopeCss(css, moduleId, featureId) {
+  const off = ["data-dme-off", `data-dme-off-${moduleId}`, `data-dme-off-${moduleId}-${featureId}`];
+  return `:root:not(${off.map((a) => `[${a}]`).join(", ")}) {\n${css}\n}\n`;
+}
+
+// CSS des modules : src/modules/<module>/css/<fonctionnalité>.css -> modules/<module>/<fonctionnalité>.css
+async function buildModuleCss() {
+  let count = 0;
+  const modulesDir = path.join(src, "modules");
+  for (const moduleId of await readdir(modulesDir)) {
+    const cssDir = path.join(modulesDir, moduleId, "css");
+    if (!(await stat(cssDir).catch(() => null))?.isDirectory()) continue;
+    for (const file of await readdir(cssDir)) {
+      if (!file.endsWith(".css")) continue;
+      const css = await readFile(path.join(cssDir, file), "utf8");
+      const out = path.join(outDir, "modules", moduleId, file);
+      await mkdir(path.dirname(out), { recursive: true });
+      await writeFile(out, scopeCss(css, moduleId, file.slice(0, -4)));
+      count++;
+    }
+  }
+  return count;
+}
+
+try {
+  const started = Date.now();
+  const manifest = JSON.parse(await readFile(path.join(src, "manifest.json"), "utf8"));
+  log(`version ${manifest.version} -> ${outDir}`);
+  await prepareOutDir();
+
+  await build({
+    entryPoints: Object.entries(entries).map(([input, output]) => ({
+      in: path.join(src, input),
+      out: output.replace(/\.js$/, ""),
+    })),
+    outdir: outDir,
+    bundle: true,
+    format: "iife",
+    target: "chrome120",
+    jsx: "automatic",
+    jsxImportSource: "preact",
+    sourcemap: "linked",
+    logLevel: "warning",
+    define: { __VERSION__: JSON.stringify(manifest.version) },
+  });
+  log(`${Object.keys(entries).length} bundles`);
+
+  for (const [from, to] of Object.entries(statics)) {
+    await mkdir(path.dirname(path.join(outDir, to)), { recursive: true });
+    await cp(path.join(src, from), path.join(outDir, to));
+  }
+  log(`${await buildModuleCss()} fichier(s) CSS de module`);
+
+  await cp(path.join(root, "public"), outDir, { recursive: true });
+  await cp(path.join(src, "manifest.json"), path.join(outDir, "manifest.json"));
+
+  log(`terminé en ${Date.now() - started} ms`);
+} catch (e) {
+  console.error(`[build] ${e.message}`);
+  process.exit(1);
+}

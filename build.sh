@@ -1,0 +1,29 @@
+#!/bin/sh
+# Build de l'extension dans Docker (types, tests, puis esbuild).
+#
+# Dossier de sortie : DIST_DIR, ./dist par défaut. Pour le dev, le définir dans
+# .env.local (non versionné), par exemple :
+#   DIST_DIR=/mnt/c/Users/moi/edge-dev/dark-mode-extended
+# Un chemin absolu est monté dans le conteneur ; un chemin relatif l'est déjà (projet).
+#
+# Arguments : remplacent la commande du conteneur, ex. `./build.sh npm test`.
+set -eu
+cd "$(dirname "$0")"
+
+if [ -f .env.local ]; then
+  # shellcheck disable=SC1091
+  . ./.env.local
+fi
+DIST_DIR="${DIST_DIR:-./dist}"
+
+case "$DIST_DIR" in
+  /*)
+    mkdir -p "$DIST_DIR"
+    echo "[build.sh] sortie : $DIST_DIR (monté sur /out)"
+    exec docker compose run --rm --build -v "$DIST_DIR:/out" -e DIST_DIR=/out build "$@"
+    ;;
+  *)
+    echo "[build.sh] sortie : $DIST_DIR"
+    exec docker compose run --rm --build -e DIST_DIR="$DIST_DIR" build "$@"
+    ;;
+esac
