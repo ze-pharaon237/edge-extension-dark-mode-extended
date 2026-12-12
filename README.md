@@ -4,21 +4,34 @@ Extension Microsoft Edge (Manifest V3) qui applique un thème sombre aux sites, 
 **module par site** pour aller plus loin que les couleurs : mise en page, petites
 fonctionnalités propres au site, correctifs.
 
-> **En développement.** Aucune version utilisable n'est encore publiée.
-
 ## Principe
 
-- Un module ne s'active que sur son site. Le premier prévu : **VoirAnime**.
+- Un module ne s'active que sur son site. Le premier : **VoirAnime**.
 - Chaque module regroupe des fonctionnalités, toutes activables et réglables une par une
   depuis la page d'options.
 - Les réglages s'appliquent directement, sans recharger la page.
 - L'extension ne suit pas ce que tu regardes et n'envoie rien à un service tiers, hormis
   les API publiques qu'une fonctionnalité utilise (indiquées dans ses réglages).
 
+## Module VoirAnime
+
+- **Thème sombre** réécrit de zéro, ambiance plateforme de streaming : accueil, listes,
+  genres, recherche avancée, fiche anime, page épisode.
+- **Personnalisation** : couleur d'accent, noir pur (AMOLED), taille des affiches,
+  largeur maximale du contenu.
+- **En-tête** : recherche dans la barre ou derrière une loupe, langue de recherche,
+  barre des genres, en-tête caché au défilement.
+- **Page épisode** : lecteur préféré, bouton VF / VOSTFR (seulement si l'autre version
+  existe), barre de navigation réglable.
+- **Fiche anime** : infos AniList et MyAnimeList (note, rang, popularité, diffusion,
+  liens), personnages et doubleurs, génériques.
+- **Raccourcis clavier** : VF / VOSTFR et recherche, touches au choix ; flèches du site
+  (épisode précédent / suivant) désactivables.
+
 ## Installation
 
 Depuis le catalogue : https://ze-pharaon237.github.io/edge-catalogue/ (mises à jour
-automatiques), dès qu'une première version y est publiée.
+automatiques).
 
 ## Utilisation
 
@@ -30,9 +43,11 @@ automatiques), dès qu'une première version y est publiée.
 - **Mode sombre générique** (adaptatif) : seuls les blocs trop clairs sont assombris et
   les textes trop sombres éclaircis, teintes conservées (moteur de Dark Reader).
 - **Popup** : interrupteur général et état du site courant (module, inclus, exclu ou rien),
-  avec ses réglages rapides et les boutons Inclure, Exclure, Ne plus inclure / exclure.
-- **Options** : menu à gauche — Général, Filtres, puis une page par module (domaines,
-  fonctionnalités). Un site qui change d'adresse se met à jour dans la page de son module.
+  avec ses réglages rapides, les boutons Inclure, Exclure, Ne plus inclure / exclure, et
+  le cache de la page courante à vider.
+- **Options** : menu à gauche — Général, Filtres, une page par module (domaines,
+  fonctionnalités), Sauvegarde (export, import, réglages par défaut) et Log. Un site qui
+  change d'adresse se met à jour dans la page de son module.
 - L'extension ne lit un site qu'après ton autorisation (bouton « Autoriser »).
 
 ## Développement
