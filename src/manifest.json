@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NgBlays - Dark Mode Extended",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Thème sombre pour les sites, avec des modules propres à chaque site.",
   "update_url": "https://ze-pharaon237.github.io/edge-catalogue/update.xml",
   "minimum_chrome_version": "120",
