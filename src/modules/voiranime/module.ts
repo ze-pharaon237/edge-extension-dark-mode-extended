@@ -9,6 +9,7 @@ import { navbar } from "./navbar";
 import { player } from "./player";
 import { versions } from "./versions";
 import { keys } from "./keys";
+import { cinema } from "./cinema";
 
 export const voiranime: ModuleDef = {
   id: "voiranime",
@@ -47,6 +48,7 @@ export const voiranime: ModuleDef = {
     characters,
     themes,
     keys,
+    cinema,
     custom,
   ],
 };

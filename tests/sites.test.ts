@@ -8,6 +8,7 @@ const VERSIONS = "modules/voiranime/versions.css";
 const NAVBAR = "modules/voiranime/navbar.css";
 const ANIMEINFO = "modules/voiranime/animeinfo.css";
 const CHARACTERS = "modules/voiranime/characters.css";
+const CINEMA = "modules/voiranime/cinema.css";
 
 const settings = (over: Record<string, unknown> = {}) =>
   withDefaults({ filters: { include: ["example.com"], exclude: ["exclu.voiranime.cx"] }, ...over });
@@ -40,7 +41,7 @@ describe("siteState", () => {
 
 describe("fichiers par site", () => {
   it("module actif : CSS de ses fonctionnalités, pas de script générique", () => {
-    expect(cssFilesFor(settings(), "voiranime.cx")).toEqual([THEME, HEADER, VERSIONS, NAVBAR, ANIMEINFO, CHARACTERS]);
+    expect(cssFilesFor(settings(), "voiranime.cx")).toEqual([THEME, HEADER, VERSIONS, NAVBAR, ANIMEINFO, CHARACTERS, CINEMA]);
     expect(jsFilesFor(settings(), "voiranime.cx")).toEqual([]);
   });
   it("site inclus : script du mode adaptatif, pas de CSS de module", () => {

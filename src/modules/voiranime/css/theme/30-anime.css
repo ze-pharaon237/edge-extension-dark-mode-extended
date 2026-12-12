@@ -10,6 +10,12 @@
 
 /* --- En-tête de fiche --- */
 
+/* Le fond de la fiche commence juste sous l'en-tête (pas de bande vide au-dessus, ni en
+   mode cinéma tout en haut de l'écran) */
+.manga-page .site-content {
+  padding-top: 0;
+}
+
 .profile-manga {
   position: relative;
   isolation: isolate;

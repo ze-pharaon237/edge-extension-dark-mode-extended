@@ -14,7 +14,7 @@
   /* Largeur commune : celle du lecteur. Hauteur disponible pour lui : écran - en-tête
      (logo et genres) - fil d'Ariane et titre - barre sous le lecteur - marges. */
   > * {
-    width: min(100%, calc(1400 * var(--va-u)), (100vh - var(--va-nav-h) - calc(330 * var(--va-u))) * 16 / 9);
+    width: min(100%, calc(1400 * var(--va-u)), (100vh - var(--va-top-space, var(--va-nav-h)) - calc(330 * var(--va-u))) * 16 / 9);
     margin-inline: auto;
   }
 }

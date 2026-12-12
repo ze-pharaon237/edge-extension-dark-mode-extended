@@ -9,7 +9,7 @@ export const keys: FeatureDef = {
   id: "keys",
   name: "Raccourcis clavier",
   description:
-    "Raccourcis de l'extension (VF / VOSTFR, recherche) ; flèches du site désactivables. Sans effet quand le lecteur vidéo a le focus.",
+    "Raccourcis de l'extension (VF / VOSTFR, recherche, en-tête du mode cinéma) ; flèches du site désactivables. Sans effet quand le lecteur vidéo a le focus.",
   css: false,
   defaultEnabled: true,
   siteKeys: {
@@ -42,6 +42,13 @@ export const keys: FeatureDef = {
       label: "Aller dans la recherche",
       hint: "Ouvre la recherche si elle est derrière la loupe.",
       default: "/",
+    },
+    {
+      id: "cinema",
+      type: "key",
+      label: "Afficher / masquer l'en-tête",
+      hint: "En plein écran (F11), avec le mode cinéma. L'en-tête est de nouveau masqué à la page suivante.",
+      default: "h",
     },
   ],
 };

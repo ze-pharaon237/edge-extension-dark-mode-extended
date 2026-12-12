@@ -8,6 +8,7 @@
 import { createLogger } from "../../../shared/log";
 import { isTyping, keyCombo } from "../../../shared/keys";
 import type { FeatureScript, OptionValues } from "../../types";
+import { toggleCinemaHeader } from "./cinema";
 import { clickWithoutFollowing } from "./dom";
 
 const log = createLogger("voiranime");
@@ -69,6 +70,7 @@ export const keysFeature: FeatureScript = {
     bindings = [
       { combo: String(values.versions), name: "VF / VOSTFR", run: openOtherVersion },
       { combo: String(values.search), name: "recherche", run: focusSearch },
+      { combo: String(values.cinema), name: "en-tête (mode cinéma)", run: toggleCinemaHeader },
     ].filter((b) => b.combo);
     if (running) return;
     running = true;

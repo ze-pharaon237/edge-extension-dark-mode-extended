@@ -1,0 +1,46 @@
+/* Mode cinéma (voir cinema.ts, scripts/cinema.ts) : en plein écran, en-tête masqué.
+   Masqué : sorti du flux (fixe, en haut) et décalé de sa hauteur au-dessus de l'écran :
+   la page remonte d'autant. Il revient par-dessus la page (sans la décaler) quand la
+   souris touche le haut de l'écran, ou quand on s'en sert (recherche ouverte, focus au
+   clavier). Une fois revenu, plus de translate : rien ne gêne le position: fixed de ses
+   éléments (menu mobile).
+   :not(#dme-va-cinema) : passe avant « caché au défilement » (css/header.css). */
+
+&[data-dme-va-cinema="hidden"] {
+  /* Plus de place prise en haut : la vidéo de la page épisode peut grandir */
+  --va-top-space: 0px;
+
+  .site-header:not(#dme-va-cinema) {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    translate: 0 -100%;
+    transition: translate 0.2s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &[data-dme-va-cinema-peek] .site-header:not(#dme-va-cinema),
+  .site-header:not(#dme-va-cinema):is(:focus-within, :has(.search-open)) {
+    translate: none;
+    box-shadow: var(--va-shadow);
+
+    /* Barres en fond plein : le haut de la page passe dessous */
+    .main-navigation,
+    .c-sub-header-nav {
+      background: var(--va-header);
+      backdrop-filter: blur(calc(14 * var(--va-u))) saturate(140%);
+      border-bottom-color: var(--va-border);
+    }
+  }
+}
+
+/* Bande du haut de l'écran (ajoutée par le script), invisible */
+.dme-va-cinema-zone {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 101;
+  height: 6px;
+}

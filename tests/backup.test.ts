@@ -60,7 +60,7 @@ describe("lecture d'une sauvegarde", () => {
 
   it("réglages complétés par les défauts", () => {
     const r = readBackup(file({ settings: { modules: { voiranime: { features: { keys: { values: { versions: "v" } } } } } } }));
-    expect(r.ok && r.backup.settings.modules.voiranime!.features.keys!.values).toEqual({ siteArrows: true, versions: "v", search: "/" });
+    expect(r.ok && r.backup.settings.modules.voiranime!.features.keys!.values).toEqual({ siteArrows: true, versions: "v", search: "/", cinema: "h" });
   });
 
   it("cacheValid : rien hors des débuts de clé permis", () => {

@@ -336,11 +336,16 @@
   display: none;
 }
 
-/* Résultats (affichés et placés par le script du plugin, styles en ligne) */
+/* Résultats (affichés et placés par le script du plugin, styles en ligne : position,
+   largeur = celle de la boîte). Un résultat : .item > .asp_content > lien de l'image
+   (.asp_image > img), h3 (titre), .etc (vide), .asp_res_text (début du synopsis).
+   Affiche 2:3 à gauche, titre puis texte à droite ; surligné au survol et au clavier
+   (.hovered, posé par le plugin). */
 .asp_w.asp_r {
   display: none;
   position: absolute;
   z-index: 60;
+  min-width: min(360px, 100vw - 2 * var(--va-gap));
   max-height: 70vh;
   overflow: auto;
   margin-top: calc(6 * var(--va-u));
@@ -349,35 +354,107 @@
   border: 1px solid var(--va-border);
   border-radius: var(--va-radius-lg);
   box-shadow: var(--va-shadow);
+  scrollbar-width: thin;
+  scrollbar-color: var(--va-border) transparent;
 
-  .results .item {
-    display: flex;
-    gap: calc(12 * var(--va-u));
+  .results .item + .item {
+    margin-top: calc(2 * var(--va-u));
+  }
+
+  .asp_content {
+    display: grid;
+    grid-template-columns: calc(64 * var(--va-u)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "poster title"
+      "poster text";
+    column-gap: calc(14 * var(--va-u));
+    row-gap: calc(4 * var(--va-u));
     padding: calc(8 * var(--va-u));
     border-radius: var(--va-radius);
+    transition: background 0.15s;
+  }
 
-    &:hover {
-      background: var(--va-surface-2);
+  .item:hover .asp_content,
+  .item.hovered .asp_content {
+    background: var(--va-surface-2);
+
+    h3 a {
+      color: var(--va-accent);
     }
   }
 
-  .asp_image {
-    flex: none;
-    width: calc(48 * var(--va-u));
-    height: calc(68 * var(--va-u));
-    border-radius: calc(4 * var(--va-u));
-    background: center / cover no-repeat var(--va-surface-2);
+  .asp_res_image_url {
+    grid-area: poster;
+    align-self: start;
   }
 
-  .asp_content h3 {
-    margin: 0 0 calc(4 * var(--va-u));
-    font-size: calc(14 * var(--va-u));
+  .asp_image {
+    overflow: hidden;
+    aspect-ratio: 2 / 3;
+    border-radius: calc(4 * var(--va-u));
+    background: var(--va-surface-2);
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  h3 {
+    grid-area: title;
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: calc(15 * var(--va-u));
+    font-weight: 600;
+    line-height: 1.3;
+
+    a {
+      color: var(--va-text);
+      transition: color 0.15s;
+    }
   }
 
   .asp_res_text {
+    grid-area: text;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
     color: var(--va-text-dim);
     font-size: calc(13 * var(--va-u));
+    line-height: 1.45;
   }
+
+  /* Vides ou de mise en page du plugin */
+  .asp_image .void,
+  .overlap,
+  .etc:empty,
+  .clear {
+    display: none;
+  }
+
+  /* Écran étroit : affiche plus petite, texte sur deux lignes */
+  @media (max-width: 600px) {
+    .asp_content {
+      grid-template-columns: 48px minmax(0, 1fr);
+      column-gap: 10px;
+    }
+
+    .asp_res_text {
+      -webkit-line-clamp: 2;
+    }
+  }
+}
+
+/* Croix native du champ de recherche : le plugin a déjà la sienne */
+.probox input.orig::-webkit-search-cancel-button {
+  appearance: none;
 }
 
 /* --- Barre des genres --- */
@@ -552,6 +629,13 @@
 
   .c-togle__menu {
     display: block;
+  }
+
+  /* La recherche ouverte déborde sur la barre des genres : la barre principale passe
+     au-dessus (sinon les genres traversent la boîte et prennent les clics) */
+  .main-navigation {
+    position: relative;
+    z-index: 2;
   }
 
   /* Recherche sous la barre, affichée par la loupe */

@@ -56,7 +56,7 @@ describe("combinaison enregistrée", () => {
   it("réglage : défaut, valeur gardée, invalide remplacée, vide permis", () => {
     const values = (v: unknown) =>
       withDefaults({ modules: { voiranime: { features: { keys: { values: v } } } } }).modules.voiranime!.features.keys!.values;
-    expect(values(undefined)).toEqual({ siteArrows: true, versions: "l", search: "/" });
+    expect(values(undefined)).toEqual({ siteArrows: true, versions: "l", search: "/", cinema: "h" });
     expect(values({ versions: "Ctrl+Shift+v", search: "" })).toMatchObject({ versions: "Ctrl+Shift+v", search: "" });
     expect(values({ versions: "n'importe quoi" }).versions).toBe("l");
   });

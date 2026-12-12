@@ -9,6 +9,7 @@ import { playerFeature as voiranimePlayer } from "./voiranime/scripts/player";
 import { theme as voiranimeTheme } from "./voiranime/scripts/theme";
 import { versionsFeature as voiranimeVersions } from "./voiranime/scripts/versions";
 import { keysFeature as voiranimeKeys } from "./voiranime/scripts/keys";
+import { cinemaFeature as voiranimeCinema } from "./voiranime/scripts/cinema";
 
 export const FEATURE_SCRIPTS: Record<string, Record<string, FeatureScript>> = {
   voiranime: {
@@ -20,5 +21,6 @@ export const FEATURE_SCRIPTS: Record<string, Record<string, FeatureScript>> = {
     characters: voiranimeCast,
     themes: voiranimeThemes,
     keys: voiranimeKeys,
+    cinema: voiranimeCinema,
   },
 };
