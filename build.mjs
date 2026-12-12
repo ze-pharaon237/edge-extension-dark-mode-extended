@@ -36,8 +36,15 @@ const entries = {
   "background/index.ts": "background.js",
   "content/index.ts": "content.js",
   "content/replace.ts": "replace.js",
+  "content/generic.ts": "generic.js",
   "popup/popup.tsx": "popup/popup.js",
   "options/options.tsx": "options/options.js",
+};
+
+// CSS du mode générique -> attribut qui le coupe (posé par les content scripts)
+const GENERIC_CSS = {
+  "invert.css": "data-dme-off-invert", // inversion inactive sur ce site
+  "fallback.css": "data-dme-ready", // le mode adaptatif a pris le relais
 };
 
 const statics = {
@@ -106,15 +113,16 @@ try {
     await cp(path.join(src, from), path.join(outDir, to));
   }
   log(`${await buildModuleCss()} fichier(s) CSS de module`);
-  // Mode sombre générique : src/generic/css/*.css -> generic/*.css
-  for (const file of await readdir(path.join(src, "generic", "css"))) {
-    if (file.endsWith(".css")) {
-      await writeScoped(path.join(src, "generic", "css", file), `generic/${file}`, ["data-dme-off", "data-dme-off-generic"]);
-    }
+  // Mode sombre générique : src/generic/css/<fichier>.css -> generic/<fichier>.css
+  for (const [file, off] of Object.entries(GENERIC_CSS)) {
+    await writeScoped(path.join(src, "generic", "css", file), `generic/${file}`, ["data-dme-off", off]);
   }
 
   await cp(path.join(root, "public"), outDir, { recursive: true });
   await cp(path.join(src, "manifest.json"), path.join(outDir, "manifest.json"));
+  // Licences des bibliothèques embarquées (MIT : la notice accompagne toute copie)
+  await mkdir(path.join(outDir, "licenses"), { recursive: true });
+  await cp(path.join(root, "node_modules", "darkreader", "LICENSE"), path.join(outDir, "licenses", "darkreader.txt"));
 
   log(`terminé en ${Date.now() - started} ms`);
 } catch (e) {

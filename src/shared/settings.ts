@@ -14,15 +14,19 @@ export interface ModuleSettings {
   features: Record<string, FeatureSettings>;
 }
 
-/** Mode sombre générique : inversion des couleurs, ou mode sombre automatique du navigateur. */
-export type GenericMethod = "invert" | "browser";
+/**
+ * Mode sombre générique : adaptatif (couleurs réécrites bloc par bloc, moteur de Dark
+ * Reader) ou inversion de toute la page.
+ */
+export type GenericMethod = "adaptive" | "invert";
 
 export interface Settings {
   enabled: boolean;
   logLevel: LogLevel;
   /** Domaines (sous-domaines compris). Inclusion : mode générique ; exclusion : rien du tout. */
   filters: { include: string[]; exclude: string[] };
-  generic: { method: GenericMethod };
+  /** applyByDefault : mode générique sur tous les sites sans module (sinon, inclus seulement). */
+  generic: { method: GenericMethod; applyByDefault: boolean };
   modules: Record<string, ModuleSettings>;
 }
 
@@ -55,7 +59,10 @@ export function withDefaults(raw: unknown): Settings {
     enabled: r.enabled ?? true,
     logLevel: r.logLevel ?? "info",
     filters: { include: list(r.filters?.include), exclude: list(r.filters?.exclude) },
-    generic: { method: r.generic?.method === "browser" ? "browser" : "invert" },
+    generic: {
+      method: r.generic?.method === "invert" ? "invert" : "adaptive",
+      applyByDefault: r.generic?.applyByDefault ?? false,
+    },
     modules,
   };
 }

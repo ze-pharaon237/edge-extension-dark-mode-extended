@@ -1,10 +1,11 @@
 // Service worker : traduit les réglages en ce que le navigateur applique lui-même dès le
 // début du chargement d'une page (donc sans flash) :
 //   - content scripts enregistrés, sur les domaines autorisés et hors exclusions :
-//       le script commun (content.js) sur les sites des modules et les sites inclus ;
+//       le script commun (content.js) sur les sites des modules et du mode générique ;
 //       le CSS de chaque fonctionnalité active d'un module ;
 //       replace.js pour un module qui remplace les styles du site ;
-//       le CSS d'inversion sur les sites inclus (mode générique « inversion ») ;
+//       mode générique (sites inclus, ou tous les sites sans module si « appliquer par
+//       défaut ») : generic.js + fond de secours (adaptatif) ou CSS d'inversion ;
 //   - règles réseau dynamiques : blocage des feuilles de style chargées par un site
 //     dont le module les remplace.
 // Sur les onglets déjà ouverts, le content script coupe en direct (attributs sur <html>)
@@ -12,10 +13,16 @@
 import { MODULES, featureCssFile } from "../modules";
 import { matchPatterns, matchPatternsAll } from "../shared/domains";
 import { createLogger, setLogLevel } from "../shared/log";
-import { MSG_SYNC, type Message } from "../shared/messages";
+import { ALL_SITES, hasAllSitesAccess } from "../shared/access";
+import { MSG_FETCH, MSG_SYNC, type FetchReply, type Message } from "../shared/messages";
 import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
-import { GENERIC_INVERT_CSS, cssFilesFor } from "../shared/sites";
-import { forgetTab, updateAllTabs, updateTab } from "./browserDark";
+import {
+  GENERIC_ADAPTIVE_JS,
+  GENERIC_FALLBACK_CSS,
+  GENERIC_INVERT_CSS,
+  cssFilesFor,
+  jsFilesFor,
+} from "../shared/sites";
 
 const log = createLogger("bg");
 const ID_PREFIX = "dme-";
@@ -28,12 +35,13 @@ async function granted(domains: string[]): Promise<string[]> {
 async function syncContentScripts(settings: Settings): Promise<void> {
   const scripts: chrome.scripting.RegisteredContentScript[] = [];
   const excluded = matchPatternsAll(settings.filters.exclude);
-  const add = (id: string, domains: string[], files: { js: string[] } | { css: string[] }, exclude = excluded) => {
-    if (!domains.length) return;
+  type Files = { js: string[]; css?: string[] } | { css: string[]; js?: string[] };
+  const add = (id: string, matches: string[], files: Files, exclude = excluded) => {
+    if (!matches.length) return;
     scripts.push({
       id: ID_PREFIX + id,
       ...files,
-      matches: matchPatternsAll(domains),
+      matches,
       ...(exclude.length ? { excludeMatches: exclude } : {}),
       runAt: "document_start",
     });
@@ -42,25 +50,31 @@ async function syncContentScripts(settings: Settings): Promise<void> {
   const moduleDomains: Record<string, string[]> = {};
   for (const m of MODULES) moduleDomains[m.id] = await granted(settings.modules[m.id]?.domains ?? []);
   const allModuleDomains = Object.values(moduleDomains).flat();
-  const included = await granted(settings.filters.include);
+  // Mode générique : sites inclus, ou tous les sites si « appliquer par défaut »
+  const generic =
+    settings.generic.applyByDefault && (await hasAllSitesAccess())
+      ? ALL_SITES
+      : matchPatternsAll(await granted(settings.filters.include));
+  // …sauf exclusions et sites des modules (le module prime), autorisés ou non
+  const notGeneric = [...excluded, ...matchPatternsAll(MODULES.flatMap((m) => settings.modules[m.id]?.domains ?? []))];
 
   // Script commun : même extension ou module coupé (il gère le direct)
-  add("core", [...allModuleDomains, ...included], { js: ["content.js"] });
+  add("core", [...matchPatternsAll(allModuleDomains), ...generic], { js: ["content.js"] });
 
   if (settings.enabled) {
     for (const m of MODULES) {
       const ms = settings.modules[m.id];
       if (!ms?.enabled) continue;
-      if (m.replaceSiteStyles) add(`${m.id}-replace`, moduleDomains[m.id]!, { js: ["replace.js"] });
+      const matches = matchPatternsAll(moduleDomains[m.id]!);
+      if (m.replaceSiteStyles) add(`${m.id}-replace`, matches, { js: ["replace.js"] });
       for (const f of m.features) {
-        if (f.css && ms.features[f.id]?.enabled) {
-          add(`${m.id}-${f.id}`, moduleDomains[m.id]!, { css: [featureCssFile(m.id, f.id)] });
-        }
+        if (f.css && ms.features[f.id]?.enabled) add(`${m.id}-${f.id}`, matches, { css: [featureCssFile(m.id, f.id)] });
       }
     }
-    // Inversion : sites inclus, sauf exclusions et sites des modules (le module prime)
     if (settings.generic.method === "invert") {
-      add("generic-invert", included, { css: [GENERIC_INVERT_CSS] }, [...excluded, ...matchPatternsAll(allModuleDomains)]);
+      add("generic-invert", generic, { css: [GENERIC_INVERT_CSS] }, notGeneric);
+    } else {
+      add("generic-adaptive", generic, { js: [GENERIC_ADAPTIVE_JS], css: [GENERIC_FALLBACK_CSS] }, notGeneric);
     }
   }
 
@@ -108,7 +122,6 @@ function sync(reason: string): Promise<void> {
       setLogLevel(settings.logLevel);
       await syncContentScripts(settings);
       await syncNetworkRules(settings);
-      await updateAllTabs(settings);
       log.info(`synchronisé (${reason})`);
     })
     .catch((e) => log.error("synchronisation impossible :", e));
@@ -133,14 +146,18 @@ async function applyToOpenTabs(next: Settings, prev: Settings | null): Promise<v
   for (const tab of await chrome.tabs.query({})) {
     const host = hostOf(tab);
     if (!host || tab.id === undefined) continue;
-    const before = new Set(prev ? cssFilesFor(prev, host) : []);
-    const added = cssFilesFor(next, host).filter((f) => !before.has(f));
-    if (!added.length) continue;
+    const newer = (files: (s: Settings, h: string) => string[]) => {
+      const before = new Set(prev ? files(prev, host) : []);
+      return files(next, host).filter((f) => !before.has(f));
+    };
+    const css = newer(cssFilesFor);
+    const js = newer(jsFilesFor);
+    if (!css.length && !js.length) continue;
     const target = { tabId: tab.id };
     try {
-      await chrome.scripting.executeScript({ target, files: ["content.js"] });
-      await chrome.scripting.insertCSS({ target, files: added });
-      log.debug(`onglet ${tab.id} (${host}) :`, added.join(", "));
+      await chrome.scripting.executeScript({ target, files: ["content.js", ...js] });
+      if (css.length) await chrome.scripting.insertCSS({ target, files: css });
+      log.debug(`onglet ${tab.id} (${host}) :`, [...js, ...css].join(", "));
     } catch (e) {
       log.debug(`onglet ${tab.id} (${host}) non modifiable :`, e); // pas d'accès au site
     }
@@ -165,16 +182,34 @@ chrome.permissions.onAdded.addListener(() => {
 
 chrome.permissions.onRemoved.addListener(() => void sync("accès retiré"));
 
-// Mode sombre du navigateur : suivre les navigations
-chrome.tabs.onUpdated.addListener((_tabId, change, tab) => {
-  if (change.url || change.status === "loading") void loadSettings().then((s) => updateTab(s, tab));
-});
-chrome.tabs.onRemoved.addListener((tabId) => forgetTab(tabId));
+const MAX_FETCH_BYTES = 8 * 1024 * 1024;
 
-chrome.runtime.onMessage.addListener((msg: Message, _sender, reply) => {
+/** Téléchargement pour le mode adaptatif (feuilles de style, images d'autres domaines). */
+async function fetchFor(url: string): Promise<FetchReply> {
+  try {
+    if (!/^https?:\/\//i.test(url)) throw new Error("adresse non web");
+    const res = await fetch(url, { credentials: "omit" });
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.length > MAX_FETCH_BYTES) throw new Error("ressource trop lourde");
+    let bin = "";
+    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    return { ok: res.ok, status: res.status, type: res.headers.get("Content-Type") ?? "", body: btoa(bin) };
+  } catch (e) {
+    log.debug(`téléchargement ${url} :`, e);
+    return { ok: false, status: 0, type: "", body: "", error: String(e) };
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg: Message, sender, reply) => {
+  // Seuls les content scripts de l'extension parlent au worker
+  if (sender.id !== chrome.runtime.id) return false;
   if (msg?.type === MSG_SYNC) {
     // Le content script attend que les règles soient à jour avant de rétablir les styles du site
     sync("demande d'un onglet").then(() => reply({ ok: true }));
+    return true;
+  }
+  if (msg?.type === MSG_FETCH) {
+    void fetchFor(msg.url).then(reply);
     return true;
   }
   return false;

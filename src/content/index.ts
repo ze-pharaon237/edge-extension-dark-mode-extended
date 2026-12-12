@@ -1,8 +1,8 @@
-// Script commun, injecté dès le début du chargement sur les sites des modules et les
-// sites inclus. Le CSS est appliqué par le navigateur (voir background) ; ce script ne
+// Script commun, injecté dès le début du chargement sur les sites des modules et ceux
+// du mode générique (le mode adaptatif a son propre script : generic.js). Le CSS est appliqué par le navigateur (voir background) ; ce script ne
 // fait que le couper ou le rétablir en direct, avec des attributs sur <html> :
 //   data-dme-off                      extension coupée, ou site exclu
-//   data-dme-off-generic              mode générique (inversion) inactif ici
+//   data-dme-off-invert               mode générique « inversion » inactif ici
 //   data-dme-off-<module>             module coupé
 //   data-dme-off-<module>-<fonction>  fonctionnalité coupée
 // Il active ou rétablit aussi, en direct, les styles d'origine du site.
@@ -42,7 +42,7 @@ function apply(settings: Settings): void {
   setLogLevel(settings.logLevel);
   const state = siteState(settings, location.hostname);
   setFlag("data-dme-off", !settings.enabled || state.kind === "excluded");
-  setFlag("data-dme-off-generic", !(state.kind === "generic" && settings.generic.method === "invert"));
+  setFlag("data-dme-off-invert", !(state.kind === "generic" && settings.generic.method === "invert"));
   if (state.kind !== "module") {
     log.debug(`${location.hostname} :`, state.kind);
     void applySiteStyles(false);

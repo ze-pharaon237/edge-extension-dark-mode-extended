@@ -1,0 +1,11 @@
+/* Mode adaptatif : fond sombre posé dès le début du chargement, retiré dès que le moteur
+   a réécrit les couleurs (attribut data-dme-ready). Évite le flash blanc.
+   Enveloppé au build (voir build.mjs) : `&` désigne <html>. */
+
+&,
+body,
+body :not(iframe, img, picture, video, canvas, svg, svg *) {
+  background-color: #181a1b !important;
+  border-color: #3b3f42 !important;
+  color: #e3e1de !important;
+}

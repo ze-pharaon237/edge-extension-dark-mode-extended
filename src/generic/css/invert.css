@@ -1,4 +1,4 @@
-/* Mode sombre générique par inversion des couleurs, pour les sites inclus sans module.
+/* Mode sombre générique par inversion des couleurs (au choix dans les options).
    Enveloppé au build (voir scopeCss dans build.mjs) : `&` désigne <html>.
    La page entière est inversée, puis les médias sont ré-inversés pour garder leurs
    vraies couleurs. !important : ce CSS se pose sur des sites quelconques. */

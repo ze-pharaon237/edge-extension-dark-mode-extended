@@ -22,14 +22,15 @@ automatiques), dès qu'une première version y est publiée.
 
 ## Utilisation
 
-- **Par défaut, rien** sur un site sans module.
+- **Sites sans module** : rien par défaut, ou mode sombre générique partout si
+  « Appliquer par défaut » est coché (Options → Général).
 - **Filtres** (chaque domaine couvre ses sous-domaines) :
   - **inclusion** : mode sombre générique sur le site ;
   - **exclusion** : l'extension ne fait rien, modules compris. L'exclusion l'emporte.
 - **Mode sombre générique**, au choix dans les options :
-  - **inversion des couleurs** (images et vidéos gardent leurs couleurs) ;
-  - **mode sombre du navigateur** (celui de l'inspecteur), via l'API de débogage : Edge
-    affiche alors un bandeau « a commencé le débogage de ce navigateur ».
+  - **adaptatif** (défaut) : seuls les blocs trop clairs sont assombris et les textes trop
+    sombres éclaircis, teintes conservées (moteur de Dark Reader) ;
+  - **inversion des couleurs** de toute la page (images et vidéos gardent leurs couleurs).
 - **Popup** : interrupteur général et état du site courant (module, inclus, exclu ou rien),
   avec ses réglages rapides et les boutons Inclure, Exclure, Ne plus inclure / exclure.
 - **Options** : menu à gauche — Général, Filtres, puis une page par module (domaines,
@@ -58,10 +59,10 @@ Tout passe par Docker (Node 26) : rien à installer sur la machine.
 ```
 src/
   manifest.json         permissions, version
-  background/           enregistre CSS et scripts, règles réseau, mode du navigateur
+  background/           enregistre CSS et scripts, règles réseau, téléchargements
   content/              coupe ou rétablit le CSS en direct, sur la page
   modules/<site>/       module.ts (domaines, fonctionnalités) + css/<fonctionnalité>.css
-  generic/css/          mode sombre générique (inversion)
+  generic/css/          mode sombre générique : inversion, fond de secours (adaptatif)
   popup/ options/ ui/   interface (Preact)
   shared/               réglages, domaines, filtres (sites.ts), accès, logs
 tests/                  vitest
@@ -75,3 +76,7 @@ pour pouvoir être coupé sans recharger la page. Les sélecteurs s'écrivent no
 ## Licence
 
 [MIT](LICENSE).
+
+Le mode adaptatif embarque le moteur de [Dark Reader](https://github.com/darkreader/darkreader)
+(licence MIT, © Dark Reader Ltd.) ; sa licence est jointe à l'extension
+(`licenses/darkreader.txt`).

@@ -4,7 +4,7 @@ import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { MODULES, getModule } from "../modules";
 import type { ModuleDef } from "../modules/types";
-import { removeAccess, requestAccess } from "../shared/access";
+import { removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
 import { normalizeDomain } from "../shared/domains";
 import { LOG_LEVELS, type LogLevel } from "../shared/log";
 import { updateSettings, type GenericMethod, type Settings } from "../shared/settings";
@@ -81,7 +81,17 @@ function DomainList(props: {
 
 function GeneralPage(props: { settings: Settings }) {
   const { settings } = props;
+  const [error, setError] = useState("");
   const setMethod = (method: GenericMethod) => set((s) => (s.generic.method = method));
+  // Appliquer partout demande l'accès à tous les sites (demandé ici, depuis le clic)
+  const setApplyByDefault = (on: boolean) => {
+    setError("");
+    if (!on) return set((s) => (s.generic.applyByDefault = false));
+    void requestAllSitesAccess().then((ok) => {
+      if (ok) set((s) => (s.generic.applyByDefault = true));
+      else setError("Accès à tous les sites refusé : le mode générique reste limité aux sites inclus.");
+    });
+  };
 
   return (
     <>
@@ -99,9 +109,33 @@ function GeneralPage(props: { settings: Settings }) {
       </label>
 
       <h2>Mode sombre générique</h2>
-      <p class="dim">
-        Appliqué aux sites de la liste d'inclusion (page Filtres) qui n'ont pas de module.
-      </p>
+      <p class="dim">Pour les sites sans module (hors exclusions, voir Filtres).</p>
+      <Switch
+        label="Appliquer par défaut"
+        hint={
+          settings.generic.applyByDefault
+            ? "Sur tous les sites sans module ; la liste d'inclusion n'est plus utile."
+            : "Coché : sur tous les sites sans module. Décoché : seulement sur les sites inclus."
+        }
+        checked={settings.generic.applyByDefault}
+        onChange={setApplyByDefault}
+      />
+      {error && <span class="error">{error}</span>}
+      <label class="row">
+        <input
+          type="radio"
+          name="method"
+          checked={settings.generic.method === "adaptive"}
+          onChange={() => setMethod("adaptive")}
+        />
+        <span class="grow">
+          Adaptatif
+          <small class="block dim">
+            Assombrit seulement les blocs trop clairs et éclaircit les textes trop sombres, en gardant les teintes
+            (moteur de Dark Reader).
+          </small>
+        </span>
+      </label>
       <label class="row">
         <input
           type="radio"
@@ -111,22 +145,7 @@ function GeneralPage(props: { settings: Settings }) {
         />
         <span class="grow">
           Inversion des couleurs
-          <small class="block dim">Simple et sans contrepartie ; images et vidéos gardent leurs couleurs.</small>
-        </span>
-      </label>
-      <label class="row">
-        <input
-          type="radio"
-          name="method"
-          checked={settings.generic.method === "browser"}
-          onChange={() => setMethod("browser")}
-        />
-        <span class="grow">
-          Mode sombre du navigateur
-          <small class="block dim">
-            Celui de l'inspecteur (meilleur rendu). Passe par l'API de débogage : Edge affiche un bandeau « a
-            commencé le débogage de ce navigateur » tant qu'un site inclus est ouvert.
-          </small>
+          <small class="block dim">Inverse toute la page ; images et vidéos gardent leurs couleurs.</small>
         </span>
       </label>
     </>
@@ -139,8 +158,10 @@ function FiltersPage(props: { settings: Settings }) {
     <>
       <h2>Filtres</h2>
       <p class="dim">
-        Par défaut, l'extension ne fait rien sur un site sans module. Chaque domaine couvre aussi ses
-        sous-domaines. L'exclusion l'emporte sur tout, modules compris.
+        Chaque domaine couvre aussi ses sous-domaines. L'exclusion l'emporte sur tout, modules compris.
+        {settings.generic.applyByDefault
+          ? " Le mode générique est appliqué par défaut (Général) : l'inclusion n'a pas d'effet."
+          : " Sans module, l'extension ne fait rien sauf sur les sites inclus."}
       </p>
       <div class="card">
         <h3>Inclusion — mode sombre générique</h3>

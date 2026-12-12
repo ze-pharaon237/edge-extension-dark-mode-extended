@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vitest run && node build.mjs"
   },
   "dependencies": {
+    "darkreader": "^4.9.135",
     "preact": "^11.3.0"
   },
   "devDependencies": {

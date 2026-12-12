@@ -14,6 +14,17 @@ export function removeAccess(domain: string): Promise<boolean> {
   return chrome.permissions.remove({ origins: matchPatterns(domain) });
 }
 
+/** Tous les sites : nécessaire pour « appliquer par défaut » le mode générique. */
+export const ALL_SITES = ["*://*/*"];
+
+export function hasAllSitesAccess(): Promise<boolean> {
+  return chrome.permissions.contains({ origins: ALL_SITES });
+}
+
+export function requestAllSitesAccess(): Promise<boolean> {
+  return chrome.permissions.request({ origins: ALL_SITES });
+}
+
 /** Appelle `cb` quand un accès est accordé ou retiré. */
 export function onAccessChanged(cb: () => void): void {
   chrome.permissions.onAdded.addListener(cb);

@@ -2,7 +2,7 @@
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { ModuleDef } from "../modules/types";
-import { requestAccess } from "../shared/access";
+import { hasAllSitesAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
 import { normalizeDomain } from "../shared/domains";
 import { updateSettings, type Settings } from "../shared/settings";
 import { siteState } from "../shared/sites";
@@ -79,21 +79,39 @@ function ModuleSite(props: { settings: Settings; module: ModuleDef; domain: stri
   );
 }
 
-function GenericSite(props: { settings: Settings; domain: string; host: string }) {
+function AllSitesWarning() {
+  const [ok, setOk] = useState<boolean | null>(null);
+  useEffect(() => void hasAllSitesAccess().then(setOk), []);
+  if (ok !== false) return null;
+  return (
+    <div class="row">
+      <span class="grow warn">Accès à tous les sites non accordé.</span>
+      <button class="primary" onClick={() => void requestAllSitesAccess().then(setOk)}>
+        Autoriser
+      </button>
+    </div>
+  );
+}
+
+function GenericSite(props: { settings: Settings; domain: string | null; host: string }) {
   const { settings, domain } = props;
-  const method = settings.generic.method === "browser" ? "mode sombre du navigateur" : "inversion des couleurs";
+  const method = settings.generic.method === "invert" ? "inversion des couleurs" : "adaptatif";
   return (
     <>
       <div class="row">
         <h3 class="grow">Mode sombre générique</h3>
-        <span class="dim">{domain}</span>
+        <span class="dim">{domain ?? props.host}</span>
       </div>
-      <span class="dim">Site inclus : {method}.</span>
-      <AccessWarning domain={domain} />
+      <span class="dim">
+        {domain ? "Site inclus" : "Appliqué par défaut"} : {method}.
+      </span>
+      {domain ? <AccessWarning domain={domain} /> : <AllSitesWarning />}
       <div class="row">
-        <button onClick={() => set((s) => (s.filters.include = without(s.filters.include, domain)))}>
-          Ne plus inclure
-        </button>
+        {domain && !settings.generic.applyByDefault && (
+          <button onClick={() => set((s) => (s.filters.include = without(s.filters.include, domain)))}>
+            Ne plus inclure
+          </button>
+        )}
         <button onClick={() => exclude(props.host)}>Exclure</button>
       </div>
     </>
