@@ -1,0 +1,338 @@
+/* Personnages et doubleurs (bloc ajouté par scripts/cast.ts après la liste des épisodes) :
+   cartes au portrait 2:3, personnage devant, doubleur derrière ; retournées au survol
+   (souris) ou au clic (attribut data-flipped). Squelette pendant le chargement.
+   Mesures et couleurs du thème quand il est là ; valeurs de repli sinon. */
+
+.dme-va-cast {
+  --cast-u: var(--va-u, 1px);
+  margin-top: calc(48 * var(--cast-u));
+  transition: opacity 0.35s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* En-tête du bloc, à droite du titre : bascule de source (discrète), langue, lien ↗ */
+.dme-va-cast-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(14 * var(--cast-u));
+  font-size: calc(13 * var(--cast-u));
+}
+
+.dme-va-cast-switch {
+  display: inline-flex;
+  align-items: center;
+
+  /* Point entre les deux sources */
+  > * + *::before {
+    content: "·";
+    margin-right: calc(8 * var(--cast-u));
+    color: var(--va-text-faint, #868ba0);
+  }
+}
+
+.dme-va-cast-src {
+  margin: 0 calc(8 * var(--cast-u)) 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--va-text-faint, #868ba0);
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:last-child {
+    margin-right: 0;
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--va-text, #e6e8f0);
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--va-accent, #7289da);
+    font-weight: 700;
+    cursor: default;
+  }
+
+  &:disabled:not([aria-pressed="true"]) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--va-accent, #7289da);
+    outline-offset: 2px;
+  }
+}
+
+.dme-va-cast-lang {
+  padding: calc(4 * var(--cast-u)) calc(8 * var(--cast-u));
+  background: var(--va-surface, #141620);
+  border: 1px solid var(--va-border, #333950);
+  border-radius: var(--va-radius, 6px);
+  color: var(--va-text-dim, #b0b5c7);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--va-accent, #7289da);
+    outline: none;
+  }
+
+  option {
+    background: var(--va-surface, #141620);
+    color: var(--va-text, #e6e8f0);
+  }
+}
+
+.dme-va-cast-all {
+  display: grid;
+  place-items: center;
+  width: calc(28 * var(--cast-u));
+  height: calc(28 * var(--cast-u));
+  border-radius: 50%;
+  color: var(--va-text-dim, #b0b5c7);
+  font-size: calc(15 * var(--cast-u));
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover {
+    background: color-mix(in srgb, var(--va-accent, #7289da) 20%, transparent);
+    color: var(--va-accent, #7289da);
+  }
+}
+
+/* Changement en cours (source, langue) : grille estompée */
+.dme-va-cast-grid[data-busy] {
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.dme-va-cast-note + .dme-va-cast-grid {
+  margin-top: calc(12 * var(--cast-u));
+}
+
+.dme-va-cast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(150 * var(--cast-u)), 1fr));
+  gap: calc(14 * var(--cast-u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dme-va-cast-card {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  perspective: calc(900 * var(--cast-u));
+  border-radius: var(--va-radius-lg, 8px);
+
+  &[role="button"] {
+    cursor: pointer;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--va-accent, #7289da);
+    outline-offset: 3px;
+  }
+}
+
+.dme-va-cast-in {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.dme-va-cast-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--va-surface, #141620);
+  border: 1px solid var(--va-border, #333950);
+  border-radius: var(--va-radius-lg, 8px);
+  backface-visibility: hidden;
+}
+
+.dme-va-cast-back {
+  border-color: var(--va-accent, #7289da);
+}
+
+/* Image en fond ; initiale quand il n'y en a pas (ou qu'elle ne charge pas) */
+.dme-va-cast-pic {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--va-surface-2, #1c1f2c);
+
+  &::before {
+    content: attr(data-initial);
+    color: var(--va-text-faint, #868ba0);
+    font-size: calc(48 * var(--cast-u));
+    font-weight: 800;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Nom (et langue de la voix) en bas, sur un dégradé */
+.dme-va-cast-cap {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(2 * var(--cast-u));
+  padding: calc(36 * var(--cast-u)) calc(12 * var(--cast-u)) calc(12 * var(--cast-u));
+  background: linear-gradient(transparent, rgb(0 0 0 / 88%) 60%);
+  line-height: 1.25;
+}
+
+.dme-va-cast-name {
+  color: #fff;
+  font-size: calc(15 * var(--cast-u));
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.dme-va-cast-name:hover {
+  color: var(--va-accent, #7289da);
+}
+
+.dme-va-cast-sub {
+  color: rgb(255 255 255 / 72%);
+  font-size: calc(12 * var(--cast-u));
+}
+
+/* Badge « Principal » */
+.dme-va-cast-role {
+  position: absolute;
+  top: calc(8 * var(--cast-u));
+  left: calc(8 * var(--cast-u));
+  padding: calc(3 * var(--cast-u)) calc(9 * var(--cast-u));
+  background: var(--va-accent, #7289da);
+  border-radius: 999px;
+  color: var(--va-on-accent, #fff);
+  font-size: calc(11 * var(--cast-u));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Squelette : cartes vides (le script les fait pulser : @keyframes ne passe pas dans
+   l'enveloppe du build) */
+.dme-va-cast-skel {
+  background: linear-gradient(transparent 55%, rgb(255 255 255 / 5%)) var(--va-surface, #141620);
+  border: 1px solid var(--va-border, #333950);
+}
+
+.dme-va-cast-more,
+.dme-va-cast-load {
+  display: block;
+  margin: calc(20 * var(--cast-u)) auto 0;
+}
+
+.dme-va-cast-load {
+  margin: 0;
+}
+
+.dme-va-cast-note {
+  margin: 0;
+  color: var(--va-text-dim, #b0b5c7);
+}
+
+/* Boutons (Charger, Voir plus, Réessayer) */
+.dme-va-cast .dme-va-btn {
+  padding: calc(8 * var(--cast-u)) calc(20 * var(--cast-u));
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  color: var(--va-text, #e6e8f0);
+  font: inherit;
+  font-size: calc(14 * var(--cast-u));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+
+  &:hover:not(:disabled) {
+    background: rgb(255 255 255 / 14%);
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--va-accent, #7289da);
+    outline-offset: 2px;
+  }
+}
+
+.dme-va-cast .dme-va-btn-primary {
+  background: var(--va-accent, #7289da);
+  border-color: var(--va-accent, #7289da);
+  color: var(--va-on-accent, #fff);
+
+  &:hover:not(:disabled) {
+    background: var(--va-accent, #7289da);
+    filter: brightness(1.12);
+  }
+}
+
+/* Retournée au clic (retenu, data-flipped) ou au survol à la souris : rotation ; en
+   mouvement réduit, la face arrière apparaît en fondu */
+@media (prefers-reduced-motion: no-preference) {
+  .dme-va-cast-in {
+    transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .dme-va-cast-back {
+    transform: rotateY(180deg);
+  }
+
+  .dme-va-cast-card[data-flipped] .dme-va-cast-in {
+    transform: rotateY(180deg);
+  }
+
+  @media (hover: hover) {
+    .dme-va-cast-card[role="button"]:hover .dme-va-cast-in {
+      transform: rotateY(180deg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dme-va-cast-back {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .dme-va-cast-card[data-flipped] .dme-va-cast-back {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (hover: hover) {
+    .dme-va-cast-card[role="button"]:hover .dme-va-cast-back {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}

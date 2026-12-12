@@ -2,6 +2,8 @@ import type { ModuleDef } from "../types";
 import { custom } from "./custom";
 import { header } from "./header";
 import { animeInfo } from "./animeinfo";
+import { characters } from "./cast";
+import { themes } from "./themes";
 import { navbar } from "./navbar";
 import { player } from "./player";
 import { versions } from "./versions";
@@ -20,6 +22,8 @@ export const voiranime: ModuleDef = {
     { prefix: "anilist:", label: "Infos AniList (anime trouvé, proposé ou introuvable)" },
     { prefix: "mal:", label: "Chiffres MyAnimeList" },
     { prefix: "anime-choice:", label: "Réponses à « Est-ce … ? »" },
+    { prefix: "cast:", label: "Personnages et doubleurs" },
+    { prefix: "themes:", label: "Génériques" },
   ],
   features: [
     {
@@ -34,6 +38,8 @@ export const voiranime: ModuleDef = {
     versions,
     navbar,
     animeInfo,
+    characters,
+    themes,
     custom,
   ],
 };

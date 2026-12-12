@@ -1,5 +1,7 @@
 // Messages entre les pages de l'extension, les content scripts et le service worker.
 import type { MalStats } from "../modules/voiranime/animeinfo";
+import type { CastMember } from "../modules/voiranime/cast";
+import type { Themes } from "../modules/voiranime/themes";
 
 /** Demande au service worker de synchroniser ; il répond une fois les règles à jour. */
 export const MSG_SYNC = "dme:sync";
@@ -20,17 +22,27 @@ export interface FetchReply {
 }
 
 /**
- * Demande au service worker les chiffres de la page MyAnimeList d'un anime (le content
- * script ne peut pas la lire : MAL n'autorise pas les autres sites).
+ * Demande au service worker ce que donne la page MyAnimeList d'un anime : chiffres,
+ * personnages, génériques (le content script ne peut pas la lire : MAL n'autorise pas les
+ * autres sites). Une seule lecture sert à toutes les fonctionnalités qui la demandent.
  */
 export const MSG_MAL = "dme:mal";
 
 export type MalReply =
-  | { ok: true; stats: MalStats }
+  | { ok: true; stats: MalStats; cast: CastMember[]; themes: Themes }
   /** access : myanimelist.net non autorisé ; failed : réseau, délai, code HTTP ; parse : page illisible */
   | { ok: false; reason: "access" | "failed" | "parse" };
+
+/**
+ * Demande au service worker la page « characters » MyAnimeList d'un anime : tous les
+ * personnages, doubleurs de toutes les langues. Plus lourde : lue seulement à la demande.
+ */
+export const MSG_MAL_CAST = "dme:mal-cast";
+
+export type MalCastReply = { ok: true; cast: CastMember[] } | { ok: false; reason: "access" | "failed" | "parse" };
 
 export type Message =
   | { type: typeof MSG_SYNC }
   | { type: typeof MSG_FETCH; url: string }
-  | { type: typeof MSG_MAL; id: number };
+  | { type: typeof MSG_MAL; id: number }
+  | { type: typeof MSG_MAL_CAST; id: number };

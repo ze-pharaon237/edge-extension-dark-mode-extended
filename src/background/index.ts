@@ -9,7 +9,8 @@
 //   - règles réseau dynamiques : blocage des feuilles de style chargées par un site
 //     dont le module les remplace.
 // Il fait aussi les téléchargements que les content scripts ne peuvent pas faire :
-// ressources du mode adaptatif, page MyAnimeList d'un anime (Infos anime de VoirAnime).
+// ressources du mode adaptatif, page MyAnimeList d'un anime (Infos anime, Personnages,
+// Génériques de VoirAnime).
 // Sur les onglets déjà ouverts, le content script coupe en direct (attributs sur <html>)
 // et ce worker injecte ce qui vient d'être activé.
 import { MODULES, featureCssFile } from "../modules";
@@ -17,7 +18,9 @@ import { matchPatterns, matchPatternsAll } from "../shared/domains";
 import { createLogger, setLogLevel } from "../shared/log";
 import { ALL_SITES, hasAllSitesAccess } from "../shared/access";
 import { MAL_ORIGINS, malUrl, parseMalPage } from "../modules/voiranime/animeinfo";
-import { MSG_FETCH, MSG_MAL, MSG_SYNC, type FetchReply, type MalReply, type Message } from "../shared/messages";
+import { malCharactersUrl, parseMalCast, parseMalCharacters } from "../modules/voiranime/cast";
+import { parseMalThemes } from "../modules/voiranime/themes";
+import { MSG_FETCH, MSG_MAL, MSG_MAL_CAST, MSG_SYNC, type FetchReply, type MalCastReply, type MalReply, type Message } from "../shared/messages";
 import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
 import {
   GENERIC_ADAPTIVE_JS,
@@ -208,20 +211,68 @@ async function fetchFor(url: string): Promise<FetchReply> {
 }
 
 const MAL_TIMEOUT = 10_000;
+/**
+ * Une page MAL lue sert un moment à toutes les demandes (Infos anime, Personnages,
+ * Génériques arrivent ensemble, d'un ou plusieurs onglets) : une seule requête.
+ */
+const MAL_MEMO_MS = 60_000;
+/** Page « characters » : gardée plus longtemps, on y change de langue sur la fiche. */
+const MAL_CAST_MEMO_MS = 5 * 60_000;
 
-/** Chiffres de la page MyAnimeList d'un anime (fonctionnalité Infos anime de VoirAnime). */
-async function malStats(id: number): Promise<MalReply> {
-  if (!Number.isSafeInteger(id) || id <= 0) return { ok: false, reason: "failed" };
+type Reason = "access" | "failed" | "parse";
+type Memo<T> = Map<number, { at: number; reply: Promise<T> }>;
+
+/** Lecture partagée : une requête en cours ou récente sert à toutes les demandes ; un échec n'est pas retenu. */
+function memoized<T extends { ok: boolean }>(memo: Memo<T>, ttl: number, id: number, read: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  for (const [k, v] of memo) if (now - v.at > ttl) memo.delete(k);
+  const hit = memo.get(id);
+  if (hit) return hit.reply;
+  const reply = read().then((r) => {
+    if (!r.ok) memo.delete(id);
+    return r;
+  });
+  memo.set(id, { at: now, reply });
+  return reply;
+}
+
+/** Page MyAnimeList lue (accès vérifié) et analysée ; null si la page n'est pas la bonne. */
+async function readMal<T>(url: string, parse: (html: string) => T | null): Promise<{ ok: true; value: T } | { ok: false; reason: Reason }> {
   if (!(await chrome.permissions.contains({ origins: MAL_ORIGINS }))) return { ok: false, reason: "access" };
   try {
-    const res = await fetch(malUrl(id), { credentials: "omit", signal: AbortSignal.timeout(MAL_TIMEOUT) });
+    const res = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(MAL_TIMEOUT) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const stats = parseMalPage(await res.text(), id);
-    return stats ? { ok: true, stats } : { ok: false, reason: "parse" };
+    const value = parse(await res.text());
+    return value ? { ok: true, value } : { ok: false, reason: "parse" };
   } catch (e) {
-    log.debug(`page MyAnimeList ${id} :`, e);
+    log.debug(`MyAnimeList ${url} :`, e);
     return { ok: false, reason: "failed" };
   }
+}
+
+const malMemo: Memo<MalReply> = new Map();
+const malCastMemo: Memo<MalCastReply> = new Map();
+const validId = (id: unknown): id is number => Number.isSafeInteger(id) && (id as number) > 0;
+
+/** Page MyAnimeList d'un anime : chiffres, 10 personnages, génériques. */
+function malPage(id: number): Promise<MalReply> {
+  if (!validId(id)) return Promise.resolve({ ok: false, reason: "failed" });
+  return memoized(malMemo, MAL_MEMO_MS, id, async () => {
+    const r = await readMal(malUrl(id), (html) => {
+      const stats = parseMalPage(html, id);
+      return stats ? { stats, cast: parseMalCast(html), themes: parseMalThemes(html) } : null;
+    });
+    return r.ok ? { ok: true, ...r.value } : r;
+  });
+}
+
+/** Page « characters » d'un anime : tous les personnages, toutes les langues. */
+function malCharacters(id: number): Promise<MalCastReply> {
+  if (!validId(id)) return Promise.resolve({ ok: false, reason: "failed" });
+  return memoized(malCastMemo, MAL_CAST_MEMO_MS, id, async () => {
+    const r = await readMal(malCharactersUrl(id), (html) => parseMalCharacters(html, id));
+    return r.ok ? { ok: true, cast: r.value } : r;
+  });
 }
 
 chrome.runtime.onMessage.addListener((msg: Message, sender, reply) => {
@@ -237,7 +288,11 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, reply) => {
     return true;
   }
   if (msg?.type === MSG_MAL) {
-    void malStats(msg.id).then(reply);
+    void malPage(msg.id).then(reply);
+    return true;
+  }
+  if (msg?.type === MSG_MAL_CAST) {
+    void malCharacters(msg.id).then(reply);
     return true;
   }
   return false;

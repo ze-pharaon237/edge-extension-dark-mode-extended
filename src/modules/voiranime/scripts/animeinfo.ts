@@ -15,57 +15,47 @@
 //   - placement : un bloc à la fin des infos de la fiche, une ligne par source (nom de
 //     la source, données dans l'ordre choisi, lien ↗ en bout de ligne). Les réglages
 //     s'appliquent en direct ; les requêtes manquantes sont faites à ce moment-là.
-import { cacheGet, cacheSet } from "../../../shared/cache";
+import { cacheGet } from "../../../shared/cache";
 import { createLogger } from "../../../shared/log";
-import { MSG_MAL, type MalReply } from "../../../shared/messages";
 import type { FeatureScript, OptionValues } from "../../types";
 import { readOrder } from "../../../shared/settings";
 import {
-  ANILIST_BY_ID,
-  ANILIST_SEARCH,
   FORMAT_LABEL,
   STATUS_LABEL,
   TTL,
   airedLabel,
-  findMatch,
-  isAniInfo,
-  isAniMedia,
   isMalStats,
   malUrl,
   parseMalAired,
-  parseStartDate,
   seasonLabel,
-  toAniInfo,
   upcomingEpisode,
   type AniInfo,
-  type AniMedia,
   type MalStats,
-  type PageAnime,
 } from "../animeinfo";
-import { whenReady } from "./dom";
+import { el, link, whenReady } from "./dom";
+import {
+  animeEntry,
+  cachedEntry,
+  choiceKey,
+  aniKey,
+  currentPage,
+  malPage,
+  notifyAnimeConfirmed,
+  save as saveFor,
+  type Choice,
+  type Entry,
+  type LookupTtl,
+  type PageData,
+} from "./lookup";
 
 const log = createLogger("voiranime");
-const ANILIST = "https://graphql.anilist.co";
-const TIMEOUT = 10_000;
 const BLOCK = "dme-va-info";
 
-type Entry = { kind: "found" | "close"; info: AniInfo } | { kind: "none" };
-/** Réponse à « Est-ce … ? » (identifiant AniList). */
-interface Choice {
-  id: number;
-  ok: boolean;
-}
 type View =
   | { kind: "button"; busy: boolean }
   | { kind: "message"; text: string; retry: boolean }
   | { kind: "ask"; info: AniInfo }
   | { kind: "info"; info: AniInfo; mal: MalStats | null; malAccess: boolean };
-
-interface PageData {
-  slug: string;
-  page: PageAnime;
-  queries: string[];
-}
 
 let running = false;
 let controller: AbortController | null = null;
@@ -75,89 +65,23 @@ let view: View | null = null;
 /** Fiche en attente d'un clic (mode bouton, « Réessayer »). */
 let pending: PageData | null = null;
 
-// Clés : les catégories du cache affichées dans les options (module.ts) en dépendent
-const aniKey = (slug: string) => `voiranime:anilist:${slug}`;
+// Clé : la catégorie du cache affichée dans les options (module.ts) en dépend
 const malKey = (id: number) => `voiranime:mal:${id}`;
-const choiceKey = (slug: string) => `voiranime:anime-choice:${slug}`;
 
 const ttl = (option: string) => TTL[String(values[option])] ?? 0;
 /** Données cochées d'une ligne, dans l'ordre choisi. */
 const shown = (option: string) => readOrder(values[option]).filter((e) => e.on).map((e) => e.id);
 const malWanted = () => values.source === "both" && shown("malItems").length > 0;
 
-async function save(key: string, value: unknown, option: string): Promise<void> {
-  const ms = ttl(option);
-  if (ms > 0) await cacheSet(key, value, ms);
-}
-
-/** Nom de l'anime d'une fiche (sans « -vf » : VF et VOSTFR partagent le cache), ou null. */
-function animeSlug(pathname: string): string | null {
-  const m = /^\/anime\/([^/]+)\/$/.exec(pathname);
-  return m ? m[1]!.replace(/-vf$/, "") || null : null;
-}
-
-/** Titres, type et date de début de la fiche ; recherches : Romaji (à défaut un autre), puis anglais. */
-function readPage(slug: string): PageData {
-  const fields = new Map<string, string>();
-  document.querySelectorAll(".summary_content .post-content_item").forEach((item) => {
-    const label = item.querySelector(".summary-heading")?.textContent?.trim().toLowerCase();
-    const value = item.querySelector(".summary-content")?.textContent?.replace(/\s+/g, " ").trim();
-    if (label && value) fields.set(label, value);
-  });
-  const titles = ["romaji", "english", "native", "french"].map((k) => fields.get(k)).filter((t): t is string => !!t);
-  const start = fields.get("start date");
-  const queries = [...new Set([titles[0], fields.get("english")].filter((t): t is string => !!t))];
-  return { slug, page: { titles, type: fields.get("type") ?? null, start: start ? parseStartDate(start) : null }, queries };
-}
-
-// --- Requêtes ---
-
-async function anilist(query: string, variables: Record<string, unknown>, signal: AbortSignal): Promise<unknown> {
-  const res = await fetch(ANILIST, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ query, variables }),
-    credentials: "omit",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]),
-  });
-  // Lecture par identifiant d'un anime disparu : 404 avec data.Media à null
-  if (!res.ok && res.status !== 404) throw new Error(`AniList : HTTP ${res.status}`);
-  return ((await res.json()) as { data?: unknown }).data;
-}
-
-async function search(q: string, signal: AbortSignal): Promise<AniMedia[]> {
-  const data = (await anilist(ANILIST_SEARCH, { q }, signal)) as { Page?: { media?: unknown } } | null;
-  const media = data?.Page?.media;
-  return Array.isArray(media) ? media.filter(isAniMedia) : [];
-}
-
-/** Anime de la fiche sur AniList, mis en cache. Une erreur remonte (rien en cache). */
-async function lookupAniList(data: PageData, choice: Choice | undefined, signal: AbortSignal): Promise<Entry> {
-  let entry: Entry;
-  if (choice?.ok) {
-    const res = (await anilist(ANILIST_BY_ID, { id: choice.id }, signal)) as { Media?: unknown } | null;
-    entry = isAniMedia(res?.Media) ? { kind: "found", info: toAniInfo(res.Media) } : { kind: "none" };
-  } else {
-    const results: AniMedia[] = [];
-    let match = findMatch(data.page, results);
-    for (const q of data.queries) {
-      results.push(...(await search(q, signal)));
-      match = findMatch(data.page, results);
-      if (match.kind === "sure") break;
-    }
-    entry = match.kind === "none" ? { kind: "none" } : { kind: match.kind === "sure" ? "found" : "close", info: toAniInfo(match.media) };
-  }
-  await save(aniKey(data.slug), entry, entry.kind === "none" ? "ttlNone" : "ttlFound");
-  log.debug(`AniList ${data.slug} :`, entry.kind, entry.kind === "none" ? "" : entry.info.url);
-  return entry;
-}
+const save = (key: string, value: unknown, option: string) => saveFor(key, value, ttl(option));
+const lookupTtl = (): LookupTtl => ({ found: ttl("ttlFound"), none: ttl("ttlNone") });
 
 /** Chiffres MAL (cache, sinon page lue par le service worker). */
 async function lookupMal(id: number, fetchIfMissing: boolean): Promise<{ stats: MalStats | null; access: boolean }> {
   const cached = await cacheGet<unknown>(malKey(id));
   if (isMalStats(cached)) return { stats: cached, access: true };
   if (!fetchIfMissing) return { stats: null, access: true };
-  const reply = (await chrome.runtime.sendMessage({ type: MSG_MAL, id }).catch(() => null)) as MalReply | null;
+  const reply = await malPage(id);
   if (!reply?.ok) {
     log.debug(`MyAnimeList ${id} : indisponible`, reply?.reason ?? "");
     return { stats: null, access: reply?.reason !== "access" };
@@ -165,12 +89,6 @@ async function lookupMal(id: number, fetchIfMissing: boolean): Promise<{ stats: 
   await save(malKey(id), reply.stats, "ttlFound");
   return { stats: reply.stats, access: true };
 }
-
-const isEntry = (e: unknown): e is Entry =>
-  !!e &&
-  typeof e === "object" &&
-  ((e as Entry).kind === "none" ||
-    (((e as Entry).kind === "found" || (e as Entry).kind === "close") && isAniInfo((e as { info?: unknown }).info)));
 
 // --- Déroulé ---
 
@@ -193,8 +111,7 @@ async function entryView(entry: Entry, choice: Choice | undefined, fetchMal: boo
 /** Charge ce qui manque (après un clic, ou en automatique). */
 async function load(data: PageData, signal: AbortSignal, clicked: boolean): Promise<void> {
   try {
-    const [cached, choice] = await Promise.all([cacheGet<unknown>(aniKey(data.slug)), cacheGet<Choice>(choiceKey(data.slug))]);
-    const entry = isEntry(cached) ? cached : await lookupAniList(data, choice, signal);
+    const { entry, choice } = await animeEntry(data, lookupTtl());
     const next = await entryView(entry, choice, true, clicked);
     if (!signal.aborted) show(next);
   } catch (e) {
@@ -205,14 +122,12 @@ async function load(data: PageData, signal: AbortSignal, clicked: boolean): Prom
 }
 
 async function run(signal: AbortSignal): Promise<void> {
-  const slug = animeSlug(location.pathname);
-  if (!slug || values.source === "none" || !document.querySelector(".summary_content .post-content")) return show(null);
-  const data = readPage(slug);
-  if (!data.queries.length) return show(null);
+  const data = values.source === "none" ? null : currentPage();
+  if (!data) return show(null);
   if (values.load !== "button") return load(data, signal, false);
   // Mode bouton : affiché directement si tout est en cache, sinon le bouton
-  const [cached, choice] = await Promise.all([cacheGet<unknown>(aniKey(slug)), cacheGet<Choice>(choiceKey(slug))]);
-  const fromCache = isEntry(cached) ? await entryView(cached, choice, false, false) : null;
+  const { entry: cached, choice } = await cachedEntry(data.slug);
+  const fromCache = cached ? await entryView(cached, choice, false, false) : null;
   if (signal.aborted) return;
   pending = data;
   show(fromCache ?? { kind: "button", busy: false });
@@ -226,12 +141,13 @@ function onLoadClick(): void {
 
 /** Réponse à « Est-ce … ? » : retenue pour cet anime. */
 async function decide(info: AniInfo, ok: boolean): Promise<void> {
-  const slug = animeSlug(location.pathname);
+  const slug = pending?.slug ?? currentPage()?.slug;
   if (!slug || !controller) return;
   const signal = controller.signal;
   await save(choiceKey(slug), { id: info.id, ok } satisfies Choice, "ttlChoice");
   if (!ok) return show(null);
   await save(aniKey(slug), { kind: "found", info } satisfies Entry, "ttlFound");
+  notifyAnimeConfirmed();
   show({ kind: "button", busy: true });
   const next = await infoView(info, true).catch(() => null);
   if (!signal.aborted) show(next);
@@ -242,13 +158,6 @@ async function decide(info: AniInfo, ok: boolean): Promise<void> {
 const fr = (n: number, opts?: Intl.NumberFormatOptions) => new Intl.NumberFormat("fr-FR", opts).format(n);
 const compact = (n: number) => fr(n, { notation: "compact", maximumFractionDigits: 1 });
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
 /** Donnée : intitulé discret, valeur claire, complément éventuel. */
 function item(key: string, value: string, extra?: string | null, title?: string): HTMLElement {
   const p = el("span", `${BLOCK}-item`);
@@ -256,14 +165,6 @@ function item(key: string, value: string, extra?: string | null, title?: string)
   if (extra) p.append(el("span", `${BLOCK}-x`, extra));
   if (title) p.title = title;
   return p;
-}
-
-function link(url: string, className: string, text: string): HTMLAnchorElement {
-  const a = el("a", className, text);
-  a.href = url;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  return a;
 }
 
 function button(text: string, onClick: () => void, opts: { primary?: boolean; title?: string; disabled?: boolean } = {}): HTMLButtonElement {

@@ -44,3 +44,20 @@ export class Mover {
     this.moves = [];
   }
 }
+
+/** Élément avec sa classe et, au besoin, son texte. */
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** Lien vers un autre site, dans un nouvel onglet. */
+export function link(url: string, className: string, text: string): HTMLAnchorElement {
+  const a = el("a", className, text);
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}

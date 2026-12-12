@@ -1,0 +1,196 @@
+/* Génériques (bloc ajouté par scripts/themes.ts après la liste des épisodes et les
+   personnages) : deux colonnes, Ouverture et Fin ; une ligne par générique (numéro,
+   titre et artiste, épisodes, liens d'écoute). Textes coupés à deux lignes, en entier
+   une fois « Afficher tout » ouvert (data-open).
+   Mesures et couleurs du thème quand il est là ; valeurs de repli sinon. */
+
+.dme-va-themes {
+  --themes-u: var(--va-u, 1px);
+  margin-top: calc(48 * var(--themes-u));
+  transition: opacity 0.35s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.dme-va-themes-src {
+  color: var(--va-text-dim, #b0b5c7);
+  font-size: calc(14 * var(--themes-u));
+  text-decoration: none;
+
+  &:hover {
+    color: var(--va-accent, #7289da);
+  }
+}
+
+.dme-va-themes-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(420 * var(--themes-u))), 1fr));
+  gap: calc(18 * var(--themes-u)) calc(28 * var(--themes-u));
+}
+
+.dme-va-themes-label {
+  margin: 0 0 calc(10 * var(--themes-u));
+  color: var(--va-text-faint, #868ba0);
+  font-size: calc(12 * var(--themes-u));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dme-va-themes-list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--themes-u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dme-va-themes-song {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--themes-u));
+  padding: calc(12 * var(--themes-u)) calc(16 * var(--themes-u));
+  background: var(--va-surface, #141620);
+  border: 1px solid var(--va-border, #333950);
+  border-radius: var(--va-radius-lg, 8px);
+  font-size: calc(14 * var(--themes-u));
+  line-height: 1.35;
+}
+
+/* Numéro dans une pastille */
+.dme-va-themes-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(28 * var(--themes-u));
+  height: calc(28 * var(--themes-u));
+  background: var(--va-accent-soft, rgb(114 137 218 / 18%));
+  border-radius: 50%;
+  color: var(--va-accent, #7289da);
+  font-size: calc(13 * var(--themes-u));
+  font-weight: 700;
+}
+
+.dme-va-themes-text {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.dme-va-themes-cols[data-open] .dme-va-themes-text {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+
+.dme-va-themes-title {
+  color: var(--va-text, #e6e8f0);
+  font-weight: 600;
+}
+
+.dme-va-themes-artist {
+  color: var(--va-text-dim, #b0b5c7);
+
+  &::before {
+    content: " · ";
+    color: var(--va-text-faint, #868ba0);
+  }
+}
+
+.dme-va-themes-eps {
+  flex: none;
+  color: var(--va-text-faint, #868ba0);
+  font-size: calc(13 * var(--themes-u));
+  white-space: nowrap;
+}
+
+.dme-va-themes-links {
+  flex: none;
+  display: flex;
+  gap: calc(6 * var(--themes-u));
+}
+
+.dme-va-themes-link {
+  padding: calc(3 * var(--themes-u)) calc(10 * var(--themes-u));
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 999px;
+  color: var(--va-text-dim, #b0b5c7);
+  font-size: calc(12 * var(--themes-u));
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.2s, color 0.2s;
+
+  &:hover {
+    border-color: var(--va-accent, #7289da);
+    color: var(--va-accent, #7289da);
+  }
+}
+
+.dme-va-themes-toggle {
+  display: block;
+  margin: calc(16 * var(--themes-u)) auto 0;
+}
+
+.dme-va-themes-note {
+  margin: 0;
+  color: var(--va-text-dim, #b0b5c7);
+}
+
+/* Boutons (Charger, Afficher tout, Réessayer) */
+.dme-va-themes .dme-va-btn {
+  padding: calc(8 * var(--themes-u)) calc(20 * var(--themes-u));
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  color: var(--va-text, #e6e8f0);
+  font: inherit;
+  font-size: calc(14 * var(--themes-u));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) {
+    background: rgb(255 255 255 / 14%);
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--va-accent, #7289da);
+    outline-offset: 2px;
+  }
+}
+
+.dme-va-themes .dme-va-btn-primary {
+  background: var(--va-accent, #7289da);
+  border-color: var(--va-accent, #7289da);
+  color: var(--va-on-accent, #fff);
+
+  &:hover:not(:disabled) {
+    background: var(--va-accent, #7289da);
+    filter: brightness(1.12);
+  }
+}
+
+/* Écran étroit : épisodes et liens sous le titre */
+@media (max-width: 600px) {
+  .dme-va-themes-song {
+    flex-wrap: wrap;
+  }
+
+  .dme-va-themes-text {
+    flex-basis: calc(100% - 50px);
+  }
+}
