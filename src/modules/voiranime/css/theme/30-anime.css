@@ -34,7 +34,7 @@
     z-index: -1;
     background:
       linear-gradient(0deg, var(--va-bg) 0%, transparent 45%),
-      linear-gradient(90deg, rgb(11 12 18 / 85%) 0%, rgb(11 12 18 / 55%) 50%, rgb(11 12 18 / 25%) 100%);
+      linear-gradient(90deg, color-mix(in srgb, var(--va-bg) 85%, transparent) 0%, color-mix(in srgb, var(--va-bg) 55%, transparent) 50%, color-mix(in srgb, var(--va-bg) 25%, transparent) 100%);
   }
 
   .row > .col-12 {
@@ -301,7 +301,7 @@
     &:last-child {
       background: var(--va-accent);
       border-color: var(--va-accent);
-      color: #fff;
+      color: var(--va-on-accent);
       box-shadow: 0 calc(8 * var(--va-u)) calc(24 * var(--va-u)) color-mix(in srgb, var(--va-accent) 40%, transparent);
 
       &:hover {

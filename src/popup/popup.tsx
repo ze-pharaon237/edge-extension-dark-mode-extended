@@ -69,7 +69,7 @@ function ModuleSite(props: { settings: Settings; module: ModuleDef; domain: stri
           label={f.name}
           checked={ms.features[f.id]?.enabled ?? false}
           disabled={!settings.enabled || !ms.enabled}
-          onChange={(v) => set((s) => (s.modules[module.id]!.features[f.id] = { enabled: v }))}
+          onChange={(v) => set((s) => (s.modules[module.id]!.features[f.id]!.enabled = v))}
         />
       ))}
       <div class="row">

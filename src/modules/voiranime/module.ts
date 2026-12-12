@@ -1,4 +1,5 @@
 import type { ModuleDef } from "../types";
+import { custom } from "./custom";
 
 export const voiranime: ModuleDef = {
   id: "voiranime",
@@ -17,5 +18,6 @@ export const voiranime: ModuleDef = {
       css: true,
       defaultEnabled: true,
     },
+    custom,
   ],
 };

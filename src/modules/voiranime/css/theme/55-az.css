@@ -35,14 +35,14 @@
 
     &.active {
       background: var(--va-accent);
-      color: #fff;
+      color: var(--va-on-accent);
       box-shadow: 0 0 calc(16 * var(--va-u)) color-mix(in srgb, var(--va-accent) 50%, transparent);
     }
   }
 
   &:not(:has(a.active)) > a:first-child {
     background: var(--va-accent);
-    color: #fff;
+    color: var(--va-on-accent);
   }
 }
 
@@ -59,7 +59,7 @@
   padding: calc(18 * var(--va-u)) calc(16 * var(--va-u));
   overflow: hidden;
   border-radius: var(--va-radius-lg);
-  background: linear-gradient(0deg, rgb(8 9 14 / 97%) 0%, rgb(8 9 14 / 90%) 60%, rgb(8 9 14 / 45%) 100%);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--va-shade) 97%, transparent) 0%, color-mix(in srgb, var(--va-shade) 90%, transparent) 60%, color-mix(in srgb, var(--va-shade) 45%, transparent) 100%);
   color: var(--va-text);
   font-size: calc(13.5 * var(--va-u));
   line-height: 1.55;

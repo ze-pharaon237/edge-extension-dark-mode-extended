@@ -85,7 +85,7 @@
     background: var(--va-accent);
     border: 0;
     border-radius: var(--va-pill);
-    color: #fff;
+    color: var(--va-on-accent);
     font-size: calc(15 * var(--va-u));
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -148,7 +148,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: calc(22 * var(--va-u)) calc(20 * var(--va-u));
   padding: calc(28 * var(--va-u));
-  background: rgb(20 22 32 / 72%);
+  background: color-mix(in srgb, var(--va-surface) 72%, transparent);
   backdrop-filter: blur(calc(12 * var(--va-u)));
   border: 1px solid var(--va-border);
   border-radius: calc(14 * var(--va-u));
@@ -255,7 +255,7 @@
   input:checked + label {
     background: var(--va-accent);
     border-color: var(--va-accent);
-    color: #fff;
+    color: var(--va-on-accent);
     box-shadow: 0 0 calc(14 * var(--va-u)) color-mix(in srgb, var(--va-accent) 45%, transparent);
   }
 
@@ -285,7 +285,7 @@
   order: 1;
   background: var(--va-accent);
   border-color: var(--va-accent);
-  color: #fff;
+  color: var(--va-on-accent);
 
   &:hover {
     filter: brightness(1.12);
@@ -362,7 +362,7 @@
   padding: calc(2 * var(--va-u)) calc(9 * var(--va-u));
   background: var(--va-accent);
   border-radius: var(--va-pill);
-  color: #fff;
+  color: var(--va-on-accent);
   font-size: calc(12 * var(--va-u));
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -491,7 +491,7 @@
 
       &:hover {
         background: var(--va-accent);
-        color: #fff;
+        color: var(--va-on-accent);
       }
     }
   }

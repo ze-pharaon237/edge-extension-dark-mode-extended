@@ -35,7 +35,7 @@
     background:
       radial-gradient(40% 70% at 12% 30%, color-mix(in srgb, var(--va-accent) 20%, transparent), transparent),
       linear-gradient(0deg, var(--va-bg) 0%, transparent 35%),
-      linear-gradient(90deg, var(--va-bg) 30%, rgb(11 12 18 / 75%) 55%, rgb(11 12 18 / 20%) 100%);
+      linear-gradient(90deg, var(--va-bg) 30%, color-mix(in srgb, var(--va-bg) 75%, transparent) 55%, color-mix(in srgb, var(--va-bg) 20%, transparent) 100%);
   }
 
   .row > .col-md-12 {
@@ -221,7 +221,7 @@
     align-items: baseline;
     gap: calc(6 * var(--va-u));
     padding: calc(7 * var(--va-u)) calc(15 * var(--va-u));
-    background: rgb(20 22 32 / 60%);
+    background: color-mix(in srgb, var(--va-surface) 60%, transparent);
     backdrop-filter: blur(calc(8 * var(--va-u)));
     border: 1px solid rgb(255 255 255 / 8%);
     border-radius: var(--va-pill);
@@ -240,7 +240,7 @@
     &[data-dme-current] {
       background: var(--va-accent);
       border-color: var(--va-accent);
-      color: #fff;
+      color: var(--va-on-accent);
       box-shadow: 0 0 calc(20 * var(--va-u)) color-mix(in srgb, var(--va-accent) 55%, transparent);
 
       .count {

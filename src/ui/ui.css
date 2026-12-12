@@ -316,3 +316,28 @@ p {
   accent-color: var(--accent);
   align-self: flex-start;
 }
+
+/* --- Réglages d'une fonctionnalité, sous son interrupteur --- */
+
+.feature-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 2px 0 8px 18px;
+  padding-left: 16px;
+  border-left: 2px solid var(--border);
+}
+
+.feature-options input[type="color"] {
+  width: 44px;
+  height: 28px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

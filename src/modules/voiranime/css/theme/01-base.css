@@ -92,7 +92,7 @@ textarea {
 
 ::selection {
   background: var(--va-accent);
-  color: #fff;
+  color: var(--va-on-accent);
 }
 
 :focus-visible {

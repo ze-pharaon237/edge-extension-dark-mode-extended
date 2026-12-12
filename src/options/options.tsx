@@ -1,9 +1,9 @@
 // Page d'options : menu à gauche, une page par rubrique (Général, Filtres, un module par
 // page). La page courante est dans l'adresse (#general, #filters, #module-<id>).
-import { render } from "preact";
+import { Fragment, render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { MODULES, getModule } from "../modules";
-import type { ModuleDef } from "../modules/types";
+import type { ModuleDef, OptionDef, OptionValue, OptionValues } from "../modules/types";
 import { removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
 import { normalizeDomain } from "../shared/domains";
 import { LOG_LEVELS, type LogLevel } from "../shared/log";
@@ -74,6 +74,69 @@ function DomainList(props: {
       </form>
       {error && <span class="error">{error}</span>}
     </>
+  );
+}
+
+// --- Réglages d'une fonctionnalité ---
+
+function FeatureOptions(props: {
+  options: OptionDef[];
+  values: OptionValues;
+  disabled: boolean;
+  onChange: (id: string, value: OptionValue) => void;
+}) {
+  const { values, disabled, onChange } = props;
+  return (
+    <div class="feature-options">
+      {props.options.map((o) => {
+        if (o.type === "toggle")
+          return (
+            <Switch
+              key={o.id}
+              label={o.label}
+              hint={o.hint}
+              checked={values[o.id] === true}
+              disabled={disabled}
+              onChange={(v) => onChange(o.id, v)}
+            />
+          );
+        return (
+          <div class="row" key={o.id}>
+            <span class="grow">{o.label}</span>
+            {o.type === "color" ? (
+              <>
+                {values[o.id] !== o.default && (
+                  <button type="button" disabled={disabled} onClick={() => onChange(o.id, o.default)}>
+                    Par défaut
+                  </button>
+                )}
+                <input
+                  type="color"
+                  aria-label={o.label}
+                  value={String(values[o.id])}
+                  disabled={disabled}
+                  // onChange : à la fermeture du sélecteur, pas à chaque mouvement (quota de chrome.storage.sync)
+                  onChange={(e) => onChange(o.id, e.currentTarget.value)}
+                />
+              </>
+            ) : (
+              <select
+                aria-label={o.label}
+                value={String(values[o.id])}
+                disabled={disabled}
+                onChange={(e) => onChange(o.id, e.currentTarget.value)}
+              >
+                {o.choices.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -197,14 +260,23 @@ function ModulePage(props: { module: ModuleDef; settings: Settings }) {
       <div class="card">
         <h3>Fonctionnalités</h3>
         {module.features.map((f) => (
-          <Switch
-            key={f.id}
-            label={f.name}
-            hint={f.description}
-            checked={ms.features[f.id]?.enabled ?? false}
-            disabled={!ms.enabled}
-            onChange={(v) => set((s) => (s.modules[module.id]!.features[f.id] = { enabled: v }))}
-          />
+          <Fragment key={f.id}>
+            <Switch
+              label={f.name}
+              hint={f.description}
+              checked={ms.features[f.id]?.enabled ?? false}
+              disabled={!ms.enabled}
+              onChange={(v) => set((s) => (s.modules[module.id]!.features[f.id]!.enabled = v))}
+            />
+            {f.options?.length ? (
+              <FeatureOptions
+                options={f.options}
+                values={ms.features[f.id]!.values}
+                disabled={!ms.enabled || !ms.features[f.id]!.enabled}
+                onChange={(id, value) => set((s) => (s.modules[module.id]!.features[f.id]!.values[id] = value))}
+              />
+            ) : null}
+          </Fragment>
         ))}
       </div>
     </>

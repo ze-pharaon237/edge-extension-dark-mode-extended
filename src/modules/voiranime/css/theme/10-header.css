@@ -25,7 +25,7 @@
 }
 
 .main-navigation {
-  background: linear-gradient(180deg, rgb(5 6 10 / 85%), rgb(5 6 10 / 35%));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--va-shade) 85%, transparent), color-mix(in srgb, var(--va-shade) 35%, transparent));
   border-bottom: 1px solid transparent;
 }
 
@@ -216,7 +216,7 @@
 
     &[aria-pressed="true"] {
       background: var(--va-accent);
-      color: #fff;
+      color: var(--va-on-accent);
     }
   }
 }
@@ -359,7 +359,7 @@
 /* --- Barre des genres --- */
 
 .c-sub-header-nav {
-  background: rgb(5 6 10 / 35%);
+  background: color-mix(in srgb, var(--va-shade) 35%, transparent);
   border-bottom: 1px solid transparent;
 
   .container {

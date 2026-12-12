@@ -114,7 +114,7 @@
   &.next_page {
     background: var(--va-accent);
     border-color: var(--va-accent);
-    color: #fff;
+    color: var(--va-on-accent);
 
     &:hover {
       filter: brightness(1.12);

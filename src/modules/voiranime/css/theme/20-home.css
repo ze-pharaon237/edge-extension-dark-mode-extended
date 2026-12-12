@@ -100,7 +100,7 @@
 
   li.active a {
     background: var(--va-accent);
-    color: #fff;
+    color: var(--va-on-accent);
   }
 }
 
@@ -202,7 +202,7 @@
     display: flex;
     align-items: center;
     padding: calc(4 * var(--va-u)) calc(10 * var(--va-u));
-    background: rgb(8 9 14 / 72%);
+    background: color-mix(in srgb, var(--va-shade) 72%, transparent);
     backdrop-filter: blur(calc(4 * var(--va-u)));
     border-radius: var(--va-pill);
     gap: calc(5 * var(--va-u));
@@ -252,7 +252,7 @@
 
       &:hover {
         background: var(--va-accent);
-        color: #fff;
+        color: var(--va-on-accent);
       }
     }
 
@@ -301,7 +301,7 @@
   .current {
     background: var(--va-accent);
     border-color: var(--va-accent);
-    color: #fff;
+    color: var(--va-on-accent);
   }
 
   .pages,

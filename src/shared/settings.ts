@@ -1,11 +1,13 @@
 // Réglages, synchronisés entre navigateurs (chrome.storage.sync, clé "settings").
 // Les valeurs manquantes (nouveau module, nouvelle fonctionnalité) prennent leur défaut.
 import { MODULES, findModuleForHost } from "../modules";
-import type { ModuleDef } from "../modules/types";
+import type { FeatureDef, ModuleDef, OptionDef, OptionValue, OptionValues } from "../modules/types";
 import type { LogLevel } from "./log";
 
 export interface FeatureSettings {
   enabled: boolean;
+  /** Réglages de la fonctionnalité (voir FeatureDef.options), toujours complets et valides. */
+  values: OptionValues;
 }
 
 export interface ModuleSettings {
@@ -29,11 +31,31 @@ export interface Settings {
 
 export const SETTINGS_KEY = "settings";
 
+/** Valeur enregistrée si elle convient au réglage, sinon sa valeur par défaut. */
+function optionValue(o: OptionDef, saved: unknown): OptionValue {
+  switch (o.type) {
+    case "color":
+      return typeof saved === "string" && /^#[0-9a-f]{6}$/i.test(saved) ? saved.toLowerCase() : o.default;
+    case "toggle":
+      return typeof saved === "boolean" ? saved : o.default;
+    case "choice":
+      return o.choices.some((c) => c.value === saved) ? (saved as string) : o.default;
+  }
+}
+
+function featureSettings(f: FeatureDef, saved: Partial<FeatureSettings> | undefined): FeatureSettings {
+  const values = (saved?.values && typeof saved.values === "object" ? saved.values : {}) as Record<string, unknown>;
+  return {
+    enabled: typeof saved?.enabled === "boolean" ? saved.enabled : f.defaultEnabled,
+    values: Object.fromEntries((f.options ?? []).map((o) => [o.id, optionValue(o, values[o.id])])),
+  };
+}
+
 function defaultModule(m: ModuleDef): ModuleSettings {
   return {
     enabled: true,
     domains: [...m.defaultDomains],
-    features: Object.fromEntries(m.features.map((f) => [f.id, { enabled: f.defaultEnabled }])),
+    features: Object.fromEntries(m.features.map((f) => [f.id, featureSettings(f, undefined)])),
   };
 }
 
@@ -46,9 +68,7 @@ export function withDefaults(raw: unknown): Settings {
     modules[m.id] = {
       enabled: saved.enabled ?? def.enabled,
       domains: Array.isArray(saved.domains) ? saved.domains : def.domains,
-      features: Object.fromEntries(
-        m.features.map((f) => [f.id, { enabled: saved.features?.[f.id]?.enabled ?? f.defaultEnabled }]),
-      ),
+      features: Object.fromEntries(m.features.map((f) => [f.id, featureSettings(f, saved.features?.[f.id])])),
     };
   }
   const list = (v: unknown) => (Array.isArray(v) ? v.filter((d): d is string => typeof d === "string") : []);

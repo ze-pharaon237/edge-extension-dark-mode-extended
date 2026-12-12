@@ -1,5 +1,15 @@
 // Description d'un module de site et de ses fonctionnalités.
 
+/** Réglage d'une fonctionnalité, en plus de son interrupteur. */
+export type OptionDef =
+  /** Couleur #rrggbb */
+  | { id: string; type: "color"; label: string; default: string }
+  | { id: string; type: "toggle"; label: string; hint?: string; default: boolean }
+  | { id: string; type: "choice"; label: string; default: string; choices: { value: string; label: string }[] };
+
+export type OptionValue = string | boolean;
+export type OptionValues = Record<string, OptionValue>;
+
 export interface FeatureDef {
   /** Identifiant stable (réglages, attributs, nom du fichier CSS). */
   id: string;
@@ -8,6 +18,13 @@ export interface FeatureDef {
   /** La fonctionnalité a un CSS : src/modules/<module>/css/<id>.css */
   css: boolean;
   defaultEnabled: boolean;
+  /** Réglages de la fonctionnalité (valeurs validées au chargement, défaut sinon). */
+  options?: OptionDef[];
+  /**
+   * Variables CSS posées en style en ligne sur <html> tant que la fonctionnalité est
+   * active (mises à jour en direct, retirées à l'arrêt).
+   */
+  cssVars?: (values: OptionValues) => Record<string, string>;
 }
 
 /**

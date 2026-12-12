@@ -2,15 +2,22 @@
    sombres légèrement bleutés, pour aller avec l'accent.
    Mesures fluides : --va-u vaut 1px sur un écran de 1920 px de large, grandit avec la
    largeur (jusqu'à 1.4px : 2560 px et plus, ultrawide compris) et descend à 0.85px sur
-   les petits écrans. Les tailles s'écrivent calc(N * var(--va-u)). */
+   les petits écrans. Les tailles s'écrivent calc(N * var(--va-u)).
+   La fonctionnalité Personnalisation réécrit certaines de ces variables en style en ligne
+   sur <html> (accent, fonds, taille des affiches, largeur) : les variables dérivées
+   s'écrivent donc à partir des variables de base, jamais des valeurs. */
 
 & {
   --va-accent: #7289da;
-  --va-accent-soft: color-mix(in srgb, #7289da 18%, transparent);
+  --va-accent-soft: color-mix(in srgb, var(--va-accent) 18%, transparent);
+  /* Texte posé sur l'accent */
+  --va-on-accent: #fff;
   --va-star: #f2b544;
 
   --va-bg: #0b0c12;
-  --va-header: rgb(11 12 18 / 97%);
+  /* Plus sombre que le fond : voiles et dégradés sur les images */
+  --va-shade: #08090e;
+  --va-header: color-mix(in srgb, var(--va-bg) 97%, transparent);
   --va-surface: #141620;
   --va-surface-2: #1c1f2c;
   --va-hover: #252939;
