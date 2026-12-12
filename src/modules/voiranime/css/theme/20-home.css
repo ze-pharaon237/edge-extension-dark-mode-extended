@@ -23,7 +23,7 @@
   }
 }
 
-/* --- Titre de section et onglets --- */
+/* --- Titre de section et onglets (aussi : « LISTE D'ÉPISODES » de la fiche) --- */
 
 .c-blog__heading {
   display: flex;
@@ -32,7 +32,8 @@
   gap: calc(12 * var(--va-u)) calc(20 * var(--va-u));
   margin-bottom: calc(22 * var(--va-u));
 
-  h1 {
+  h1,
+  h2 {
     flex: 1;
     display: flex;
     align-items: center;

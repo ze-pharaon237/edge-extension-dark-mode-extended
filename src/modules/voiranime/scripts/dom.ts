@@ -24,3 +24,23 @@ export function eachElement<E extends Element>(selector: string, fn: (el: E) => 
   scan(document);
   return () => observer.disconnect();
 }
+
+/** Déplace des éléments du site en retenant leur place, pour pouvoir tout remettre. */
+export class Mover {
+  private moves: { el: Node; parent: Node; next: Node | null }[] = [];
+
+  /** Ajoute el à la fin de target (ou avant `before`). */
+  move(el: Node, target: Node, before: Node | null = null): void {
+    if (!el.parentNode) return;
+    this.moves.push({ el, parent: el.parentNode, next: el.nextSibling });
+    target.insertBefore(el, before);
+  }
+
+  /** Remet les éléments à leur place, dans l'ordre inverse des déplacements. */
+  restore(): void {
+    for (const { el, parent, next } of this.moves.reverse()) {
+      parent.insertBefore(el, next && next.parentNode === parent ? next : null);
+    }
+    this.moves = [];
+  }
+}
