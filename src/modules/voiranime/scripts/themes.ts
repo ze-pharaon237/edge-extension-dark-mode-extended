@@ -9,6 +9,7 @@
 //   - placement : après la liste des épisodes et les personnages.
 import { cacheGet } from "../../../shared/cache";
 import { createLogger } from "../../../shared/log";
+import { themesKey } from "../cacheKeys";
 import type { FeatureScript, OptionValues } from "../../types";
 import type { AniInfo } from "../animeinfo";
 import { LONG_TTL } from "../cast";
@@ -48,7 +49,6 @@ let section: HTMLElement | null = null;
 let unsubscribe: (() => void) | null = null;
 
 // Clé : la catégorie du cache affichée dans les options (module.ts) en dépend
-const themesKey = (idMal: number) => `voiranime:themes:${idMal}`;
 
 /** Génériques d'un anime : cache, sinon page MAL (si permis). */
 async function themesView(info: AniInfo, fetchIfMissing: boolean): Promise<View | null> {

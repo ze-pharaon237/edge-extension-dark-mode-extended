@@ -2,6 +2,7 @@
 import type { MalStats } from "../modules/voiranime/animeinfo";
 import type { CastMember } from "../modules/voiranime/cast";
 import type { Themes } from "../modules/voiranime/themes";
+import type { LogLine } from "./log";
 
 /** Demande au service worker de synchroniser ; il répond une fois les règles à jour. */
 export const MSG_SYNC = "dme:sync";
@@ -41,8 +42,16 @@ export const MSG_MAL_CAST = "dme:mal-cast";
 
 export type MalCastReply = { ok: true; cast: CastMember[] } | { ok: false; reason: "access" | "failed" | "parse" };
 
+/** Lignes de log d'une page ou d'un onglet, gardées par le service worker (logStore.ts). */
+export const MSG_LOG = "dme:log";
+
+/** Vide le journal (options). */
+export const MSG_LOG_CLEAR = "dme:log-clear";
+
 export type Message =
   | { type: typeof MSG_SYNC }
   | { type: typeof MSG_FETCH; url: string }
   | { type: typeof MSG_MAL; id: number }
-  | { type: typeof MSG_MAL_CAST; id: number };
+  | { type: typeof MSG_MAL_CAST; id: number }
+  | { type: typeof MSG_LOG; lines: LogLine[] }
+  | { type: typeof MSG_LOG_CLEAR };

@@ -1,7 +1,8 @@
 // Page d'options : menu à gauche, une page par rubrique (Général, Filtres, un module par
-// page). La page courante est dans l'adresse (#general, #filters, #module-<id>).
+// page, Sauvegarde, Log). La page courante est dans l'adresse (#general, #filters,
+// #module-<id>, #backup, #log).
 import { Fragment, render } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { MODULES, getModule } from "../modules";
 import type {
   CacheUse,
@@ -14,10 +15,22 @@ import type {
   OptionValues,
 } from "../modules/types";
 import { onAccessChanged, removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
+import {
+  BACKUP_MAX_BYTES,
+  applyBackup,
+  backupFileName,
+  makeBackup,
+  missingOrigins,
+  readBackup,
+  resetSettings,
+  type Backup,
+} from "../shared/backup";
 import { cacheClear, cacheStats } from "../shared/cache";
 import { normalizeDomain } from "../shared/domains";
 import { comboKey, keyCombo, keyLabel } from "../shared/keys";
-import { LOG_LEVELS, type LogLevel } from "../shared/log";
+import { LOG_LEVELS, clock, type LogLevel, type LogLine } from "../shared/log";
+import { LOG_KEY, relayLogs } from "../shared/logStore";
+import { MSG_LOG_CLEAR } from "../shared/messages";
 import {
   LIST_MAX_ITEMS,
   LIST_MAX_LENGTH,
@@ -688,6 +701,221 @@ function ModulePage(props: { module: ModuleDef; settings: Settings }) {
   );
 }
 
+// --- Sauvegarde ---
+
+const dateText = (iso: string) => (iso ? new Date(iso).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }) : "date inconnue");
+
+/** Accès aux sites manquants pour ces réglages, et bouton pour les demander (depuis le clic). */
+function MissingAccess(props: { settings: Settings }) {
+  const [missing, setMissing] = useState<string[] | null>(null);
+  // Réglages les plus récents, lus par l'écouteur des permissions (posé une seule fois)
+  const latest = useRef(props.settings);
+  latest.current = props.settings;
+  const check = () => void missingOrigins(latest.current).then(setMissing);
+  useEffect(check, [props.settings]);
+  useEffect(() => onAccessChanged(check), []);
+  if (!missing?.length) return null;
+  return (
+    <div class="row">
+      <span class="grow warn">
+        Accès aux sites à autoriser pour ces réglages.
+        <small class="block dim">Sans eux, les modules et le mode générique ne s'appliquent pas sur ces sites.</small>
+      </span>
+      <button class="primary" onClick={() => void chrome.permissions.request({ origins: missing })}>
+        Autoriser
+      </button>
+    </div>
+  );
+}
+
+function BackupPage(props: { settings: Settings }) {
+  const [withCache, setWithCache] = useState(false);
+  const [pending, setPending] = useState<Backup | null>(null);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState("");
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const exportFile = async () => {
+    const backup = await makeBackup(props.settings, withCache);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = backupFileName(backup);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+
+  const pickFile = (e: Event) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = "";
+    setError("");
+    setDone("");
+    setPending(null);
+    if (!file) return;
+    if (file.size > BACKUP_MAX_BYTES) return setError("Fichier trop lourd pour être une sauvegarde.");
+    void file.text().then((text) => {
+      const r = readBackup(text);
+      if (r.ok) setPending(r.backup);
+      else setError(r.error);
+    });
+  };
+
+  const importNow = () => {
+    if (!pending) return;
+    void applyBackup(pending).then(() => {
+      setPending(null);
+      setDone("Configuration importée.");
+    });
+  };
+
+  return (
+    <>
+      <h2>Sauvegarde</h2>
+      <p class="dim">
+        Toute la configuration dans un fichier, pour la retrouver après une réinstallation ou sur un autre navigateur :
+        réglages, domaines, filtres, choix mémorisés (langue de la recherche, réponses à « Est-ce … ? »).
+      </p>
+
+      <div class="card">
+        <h3>Exporter</h3>
+        <Switch
+          label="Inclure le cache"
+          hint="Infos d'anime, personnages, génériques… : évite de tout relire après l'import. Fichier plus lourd."
+          checked={withCache}
+          onChange={setWithCache}
+        />
+        <div class="row">
+          <button class="primary" onClick={() => void exportFile()}>
+            Exporter dans un fichier
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Importer</h3>
+        <p class="dim">Remplace les réglages actuels ; le cache du fichier s'ajoute à celui déjà là.</p>
+        <label class="row">
+          <input type="file" accept=".json,application/json" onChange={pickFile} />
+        </label>
+        {error && <span class="error">{error}</span>}
+        {pending && (
+          <div class="backup-preview">
+            <span>
+              Sauvegarde du {dateText(pending.exported)}, version {pending.extension}
+              <small class="block dim">
+                Réglages, {Object.keys(pending.memory).length} choix mémorisé(s), {Object.keys(pending.cache).length} entrée(s) de
+                cache.
+              </small>
+            </span>
+            <div class="row">
+              <button class="primary" onClick={importNow}>
+                Importer et remplacer
+              </button>
+              <button onClick={() => setPending(null)}>Annuler</button>
+            </div>
+          </div>
+        )}
+        {done && <span class="dim">{done}</span>}
+        <MissingAccess settings={props.settings} />
+      </div>
+
+      <div class="card">
+        <h3>Réglages par défaut</h3>
+        <p class="dim">
+          Remet tous les réglages, domaines et filtres comme à l'installation. Les choix mémorisés, le cache et les accès aux
+          sites ne changent pas.
+        </p>
+        <div class="row">
+          {confirmReset ? (
+            <>
+              <span class="grow warn">Tous les réglages actuels seront perdus.</span>
+              <button
+                class="danger"
+                onClick={() =>
+                  void resetSettings().then(() => {
+                    setConfirmReset(false);
+                    setDone("Réglages par défaut rétablis.");
+                  })
+                }
+              >
+                Confirmer
+              </button>
+              <button onClick={() => setConfirmReset(false)}>Annuler</button>
+            </>
+          ) : (
+            <button onClick={() => setConfirmReset(true)}>Revenir aux réglages par défaut</button>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// --- Log ---
+
+function useLogLines(): LogLine[] | null {
+  const [lines, setLines] = useState<LogLine[] | null>(null);
+  useEffect(() => {
+    const read = () =>
+      void chrome.storage.session.get(LOG_KEY).then((v) => setLines(Array.isArray(v[LOG_KEY]) ? (v[LOG_KEY] as LogLine[]) : []));
+    read();
+    const onChange = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area === "session" && LOG_KEY in changes) read();
+    };
+    chrome.storage.onChanged.addListener(onChange);
+    return () => chrome.storage.onChanged.removeListener(onChange);
+  }, []);
+  return lines;
+}
+
+const lineText = (l: LogLine) => `${clock(l.t)} ${l.level.toUpperCase()} [${l.ctx}]${l.where ? ` (${l.where})` : ""} ${l.text}`;
+
+function LogPage(props: { settings: Settings }) {
+  const lines = useLogLines();
+  const [copied, setCopied] = useState(false);
+  // Plus récentes en haut
+  const sorted = lines ? [...lines].sort((a, b) => b.t - a.t) : [];
+  const copy = () =>
+    void navigator.clipboard.writeText([...sorted].reverse().map(lineText).join("\n")).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  return (
+    <>
+      <h2>Log</h2>
+      <p class="dim">
+        Dernières lignes ({sorted.length}), de tous les onglets et de l'extension, gardées jusqu'à la fermeture du navigateur.
+        Niveau actuel : <strong>{props.settings.logLevel}</strong> (<a href="#general">Général</a>).
+      </p>
+      <div class="row">
+        <button disabled={!sorted.length} onClick={copy}>
+          {copied ? "Copié" : "Copier"}
+        </button>
+        <button disabled={!sorted.length} onClick={() => void chrome.runtime.sendMessage({ type: MSG_LOG_CLEAR })}>
+          Vider
+        </button>
+      </div>
+      {lines && (
+        <ol class="log-lines">
+          {sorted.map((l, i) => (
+            <li key={`${l.t}-${i}`} class={`log-${l.level}`}>
+              <span class="log-time">{clock(l.t)}</span>
+              <span class="log-level">{l.level}</span>
+              <span class="log-ctx">
+                {l.ctx}
+                {l.where && <small class="block">{l.where}</small>}
+              </span>
+              <span class="log-text">{l.text}</span>
+            </li>
+          ))}
+          {!sorted.length && <li class="dim">Aucune ligne.</li>}
+        </ol>
+      )}
+    </>
+  );
+}
+
 // --- Navigation ---
 
 function usePage(): string {
@@ -721,12 +949,19 @@ function Options() {
         {link("filters", "Filtres")}
         <span class="nav-title">Modules</span>
         {MODULES.map((m) => link(`module-${m.id}`, m.name))}
+        <span class="nav-title">Outils</span>
+        {link("backup", "Sauvegarde")}
+        {link("log", "Log")}
       </nav>
       <main class="page">
         {module ? (
           <ModulePage module={module} settings={settings} />
         ) : page === "filters" ? (
           <FiltersPage settings={settings} />
+        ) : page === "backup" ? (
+          <BackupPage settings={settings} />
+        ) : page === "log" ? (
+          <LogPage settings={settings} />
         ) : (
           <GeneralPage settings={settings} />
         )}
@@ -735,4 +970,5 @@ function Options() {
   );
 }
 
+relayLogs("options");
 render(<Options />, document.getElementById("app")!);

@@ -2,8 +2,9 @@
 // Les valeurs manquantes (nouveau module, nouvelle fonctionnalité) prennent leur défaut.
 import { MODULES, findModuleForHost } from "../modules";
 import type { FeatureDef, ModuleDef, OptionDef, OptionValue, OptionValues } from "../modules/types";
+import { normalizeDomain } from "./domains";
 import { isKeyCombo } from "./keys";
-import type { LogLevel } from "./log";
+import { LOG_LEVELS, type LogLevel } from "./log";
 
 export interface FeatureSettings {
   enabled: boolean;
@@ -124,24 +125,36 @@ function defaultModule(m: ModuleDef): ModuleSettings {
   };
 }
 
+/** Domaines valides, normalisés, sans doublon. */
+function domainList(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const out = v.map((d) => (typeof d === "string" ? normalizeDomain(d) : null)).filter((d): d is string => !!d);
+  return [...new Set(out)];
+}
+
+const bool = (v: unknown, def: boolean) => (typeof v === "boolean" ? v : def);
+const obj = (v: unknown) => (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+
+/** Réglages complets et valides, à partir de n'importe quelle valeur (stockage, fichier importé). */
 export function withDefaults(raw: unknown): Settings {
-  const r = (raw && typeof raw === "object" ? raw : {}) as Partial<Settings>;
+  const r = obj(raw) as Partial<Settings>;
   const modules: Record<string, ModuleSettings> = {};
   for (const m of MODULES) {
     const def = defaultModule(m);
-    const saved = (r.modules?.[m.id] ?? {}) as Partial<ModuleSettings>;
+    const saved = obj(obj(r.modules)[m.id]) as Partial<ModuleSettings>;
+    const features = obj(saved.features) as Record<string, Partial<FeatureSettings>>;
     modules[m.id] = {
-      enabled: saved.enabled ?? def.enabled,
-      domains: Array.isArray(saved.domains) ? saved.domains : def.domains,
-      features: Object.fromEntries(m.features.map((f) => [f.id, featureSettings(f, saved.features?.[f.id])])),
+      enabled: bool(saved.enabled, def.enabled),
+      domains: Array.isArray(saved.domains) ? domainList(saved.domains) : def.domains,
+      features: Object.fromEntries(m.features.map((f) => [f.id, featureSettings(f, obj(features[f.id]))])),
     };
   }
-  const list = (v: unknown) => (Array.isArray(v) ? v.filter((d): d is string => typeof d === "string") : []);
+  const filters = obj(r.filters);
   return {
-    enabled: r.enabled ?? true,
-    logLevel: r.logLevel ?? "info",
-    filters: { include: list(r.filters?.include), exclude: list(r.filters?.exclude) },
-    generic: { applyByDefault: r.generic?.applyByDefault ?? false },
+    enabled: bool(r.enabled, true),
+    logLevel: LOG_LEVELS.includes(r.logLevel!) ? r.logLevel! : "info",
+    filters: { include: domainList(filters.include), exclude: domainList(filters.exclude) },
+    generic: { applyByDefault: bool(obj(r.generic).applyByDefault, false) },
     modules,
   };
 }

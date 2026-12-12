@@ -19,6 +19,7 @@
 //   - placement : après la liste des épisodes, avant les génériques.
 import { cacheGet } from "../../../shared/cache";
 import { createLogger } from "../../../shared/log";
+import { castKey } from "../cacheKeys";
 import type { FeatureScript, OptionValues } from "../../types";
 import type { AniInfo } from "../animeinfo";
 import {
@@ -92,7 +93,7 @@ const count = () => Number(values.count) || 10;
 const defaultLang = () => String(values.lang || JAPANESE);
 const malOk = (i: AniInfo) => !!i.idMal;
 // Clés : la catégorie du cache affichée dans les options (module.ts) en dépend
-const castKey = (i: AniInfo, src: Source) => (src === "mal" ? `voiranime:cast:mal:${i.idMal}` : `voiranime:cast:anilist:${i.id}`);
+const cacheKey = (i: AniInfo, src: Source) => (src === "mal" ? castKey("mal", i.idMal!) : castKey("anilist", i.id));
 
 class AccessError extends Error {}
 
@@ -134,7 +135,7 @@ async function malAll(i: AniInfo): Promise<CastData> {
 /** Retient les données d'une source et les met en cache (allégées). */
 async function keep(i: AniInfo, src: Source, data: CastData): Promise<void> {
   loaded.set(src, data);
-  await save(castKey(i, src), pruneCast(data, [defaultLang(), JAPANESE]), LONG_TTL[String(values.ttl)] ?? 0);
+  await save(cacheKey(i, src), pruneCast(data, [defaultLang(), JAPANESE]), LONG_TTL[String(values.ttl)] ?? 0);
 }
 
 /**
@@ -144,7 +145,7 @@ async function keep(i: AniInfo, src: Source, data: CastData): Promise<void> {
 async function dataFor(i: AniInfo, src: Source, l: string, fetchIfMissing: boolean, signal: AbortSignal): Promise<CastData | null> {
   let data = loaded.get(src) ?? null;
   if (!data) {
-    const cached = await cacheGet<unknown>(castKey(i, src));
+    const cached = await cacheGet<unknown>(cacheKey(i, src));
     if (isCastData(cached)) loaded.set(src, (data = cached));
   }
   const malNeedsAll = (d: CastData | null) => src === "mal" && l !== JAPANESE && (!d || d.page < 2);

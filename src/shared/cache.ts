@@ -77,3 +77,42 @@ export async function cacheClear(scope = ""): Promise<void> {
   const keys = (await cacheEntries(scope)).map(([k]) => k);
   if (keys.length) await chrome.storage.local.remove(keys);
 }
+
+/** Clés présentes (sans le préfixe du stockage), de tout le cache ou d'un début de clé. */
+export async function cacheKeys(scope = ""): Promise<string[]> {
+  return (await cacheEntries(scope)).map(([k]) => k.slice(PREFIX.length));
+}
+
+/** Retire ces entrées (clés sans le préfixe du stockage). */
+export async function cacheRemove(keys: string[]): Promise<void> {
+  if (keys.length) await chrome.storage.local.remove(keys.map((k) => PREFIX + k));
+}
+
+/** Entrées valides et non expirées (clés sans le préfixe), pour une sauvegarde. */
+export async function cacheDump(scope = ""): Promise<Record<string, unknown>> {
+  const now = Date.now();
+  return Object.fromEntries(
+    (await cacheEntries(scope)).filter(([, e]) => e && e.e > now).map(([k, e]) => [k.slice(PREFIX.length), e]),
+  );
+}
+
+/**
+ * Entrées d'une sauvegarde gardées : bien formées, non expirées, dans un des débuts de
+ * clé permis (ex. "voiranime:").
+ */
+export function cacheValid(entries: unknown, scopes: string[]): Record<string, unknown> {
+  if (!entries || typeof entries !== "object") return {};
+  const now = Date.now();
+  return Object.fromEntries(
+    Object.entries(entries).filter(
+      ([k, e]) => scopes.some((s) => k.startsWith(s)) && k.length <= 300 && isEntry(e) && e.e > now && e.t <= now + DAY,
+    ),
+  );
+}
+
+/** Écrit des entrées déjà vérifiées (cacheValid) dans le cache, puis purge. */
+export async function cacheRestore(entries: Record<string, unknown>): Promise<void> {
+  const items = Object.fromEntries(Object.entries(entries).map(([k, e]) => [PREFIX + k, e]));
+  if (Object.keys(items).length) await chrome.storage.local.set(items);
+  await cachePurge();
+}

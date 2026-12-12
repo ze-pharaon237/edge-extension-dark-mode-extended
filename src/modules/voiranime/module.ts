@@ -1,4 +1,5 @@
 import type { ModuleDef } from "../types";
+import { pageCacheKeys } from "./cacheKeys";
 import { custom } from "./custom";
 import { header } from "./header";
 import { animeInfo } from "./animeinfo";
@@ -22,10 +23,12 @@ export const voiranime: ModuleDef = {
     { prefix: "version:", label: "Versions VF / VOSTFR existantes" },
     { prefix: "anilist:", label: "Infos AniList (anime trouvé, proposé ou introuvable)" },
     { prefix: "mal:", label: "Chiffres MyAnimeList" },
-    { prefix: "anime-choice:", label: "Réponses à « Est-ce … ? »" },
+    { prefix: "anime-choice:", label: "Réponses à « Est-ce … ? »", keep: true },
     { prefix: "cast:", label: "Personnages et doubleurs" },
     { prefix: "themes:", label: "Génériques" },
   ],
+  pageCache: pageCacheKeys,
+  memory: [{ key: "voiranime.searchLang", label: "Langue de la recherche (VF ou VOSTFR)" }],
   features: [
     {
       id: "theme",

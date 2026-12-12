@@ -6,6 +6,7 @@
 // (data-dme-ready). Suit les réglages en direct.
 import { disable, enable, isEnabled, setFetchMethod } from "darkreader";
 import { createLogger, setLogLevel } from "../shared/log";
+import { relayLogs } from "../shared/logStore";
 import { MSG_FETCH, type FetchReply } from "../shared/messages";
 import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
 import { wantsAdaptive } from "../shared/sites";
@@ -87,6 +88,7 @@ function apply(settings: Settings): void {
 // Enregistré au chargement, ou injecté en direct par le service worker
 if (!window.__dmeGenericLoaded) {
   window.__dmeGenericLoaded = true;
+  relayLogs(location.hostname);
   void loadSettings().then(apply);
   onSettingsChanged((next) => apply(next));
 }

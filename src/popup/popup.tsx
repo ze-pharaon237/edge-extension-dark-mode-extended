@@ -3,6 +3,7 @@ import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { ModuleDef } from "../modules/types";
 import { hasAllSitesAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
+import { cacheRemove } from "../shared/cache";
 import { normalizeDomain } from "../shared/domains";
 import { updateSettings, type Settings } from "../shared/settings";
 import { siteState } from "../shared/sites";
@@ -13,20 +14,26 @@ const set = (change: (s: Settings) => void) => void updateSettings(change);
 const without = (list: string[], domain: string) => list.filter((d) => d !== domain);
 const withDomain = (list: string[], domain: string) => (list.includes(domain) ? list : [...list, domain]);
 
-function useCurrentHost(): string | null | undefined {
+interface CurrentTab {
+  id: number | undefined;
+  url: URL;
+  host: string;
+}
+
+function useCurrentTab(): CurrentTab | null | undefined {
   // undefined : en cours ; null : page non prise en charge (edge://, fichier…)
-  const [host, setHost] = useState<string | null | undefined>(undefined);
+  const [current, setCurrent] = useState<CurrentTab | null | undefined>(undefined);
   useEffect(() => {
     void chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
       try {
         const url = new URL(tab?.url ?? "");
-        setHost(url.protocol === "http:" || url.protocol === "https:" ? url.hostname : null);
+        setCurrent(url.protocol === "http:" || url.protocol === "https:" ? { id: tab?.id, url, host: url.hostname } : null);
       } catch {
-        setHost(null);
+        setCurrent(null);
       }
     });
   }, []);
-  return host;
+  return current;
 }
 
 function exclude(host: string) {
@@ -47,7 +54,33 @@ function AccessWarning(props: { domain: string }) {
   );
 }
 
-function ModuleSite(props: { settings: Settings; module: ModuleDef; domain: string; host: string }) {
+/** Cache de la page courante : nombre d'entrées, bouton pour les vider puis recharger. */
+function PageCache(props: { module: ModuleDef; tab: CurrentTab }) {
+  const { module, tab } = props;
+  const [keys, setKeys] = useState<string[] | null>(null);
+  const [cleared, setCleared] = useState(false);
+  const href = tab.url.href;
+  useEffect(() => void module.pageCache?.(tab.url).then(setKeys), [href]);
+  if (!module.pageCache || keys === null || (!keys.length && !cleared)) return null;
+  const clear = () => void cacheRemove(keys).then(() => (setKeys([]), setCleared(true)));
+  return (
+    <div class="row">
+      {cleared ? (
+        <>
+          <span class="grow dim">Cache de la page vidé.</span>
+          {tab.id !== undefined && <button onClick={() => void chrome.tabs.reload(tab.id!).then(() => window.close())}>Recharger</button>}
+        </>
+      ) : (
+        <>
+          <span class="grow dim">Cache de cette page : {keys.length} entrée(s)</span>
+          <button onClick={clear}>Vider</button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ModuleSite(props: { settings: Settings; module: ModuleDef; domain: string; tab: CurrentTab }) {
   const { settings, module, domain } = props;
   const ms = settings.modules[module.id]!;
   return (
@@ -72,8 +105,9 @@ function ModuleSite(props: { settings: Settings; module: ModuleDef; domain: stri
           onChange={(v) => set((s) => (s.modules[module.id]!.features[f.id]!.enabled = v))}
         />
       ))}
+      <PageCache module={module} tab={props.tab} />
       <div class="row">
-        <button onClick={() => exclude(props.host)}>Exclure ce site</button>
+        <button onClick={() => exclude(props.tab.host)}>Exclure ce site</button>
       </div>
     </>
   );
@@ -142,8 +176,9 @@ function OtherSite(props: { host: string }) {
   );
 }
 
-function SiteSection(props: { settings: Settings; host: string }) {
-  const { settings, host } = props;
+function SiteSection(props: { settings: Settings; tab: CurrentTab }) {
+  const { settings, tab } = props;
+  const host = tab.host;
   const state = siteState(settings, host);
   switch (state.kind) {
     case "excluded":
@@ -162,7 +197,7 @@ function SiteSection(props: { settings: Settings; host: string }) {
         </>
       );
     case "module":
-      return <ModuleSite settings={settings} module={state.module} domain={state.domain} host={host} />;
+      return <ModuleSite settings={settings} module={state.module} domain={state.domain} tab={tab} />;
     case "generic":
       return <GenericSite settings={settings} domain={state.domain} host={host} />;
     case "none":
@@ -172,8 +207,8 @@ function SiteSection(props: { settings: Settings; host: string }) {
 
 function Popup() {
   const settings = useSettings();
-  const host = useCurrentHost();
-  if (!settings || host === undefined) return null;
+  const tab = useCurrentTab();
+  if (!settings || tab === undefined) return null;
 
   return (
     <>
@@ -186,7 +221,7 @@ function Popup() {
         />
       </div>
       <div class="section">
-        {host === null ? <span class="dim">Page non prise en charge.</span> : <SiteSection settings={settings} host={host} />}
+        {tab === null ? <span class="dim">Page non prise en charge.</span> : <SiteSection settings={settings} tab={tab} />}
       </div>
       <div class="section">
         <button class="link" onClick={() => void chrome.runtime.openOptionsPage()}>

@@ -13,14 +13,27 @@
 // Génériques de VoirAnime).
 // Sur les onglets déjà ouverts, le content script coupe en direct (attributs sur <html>)
 // et ce worker injecte ce qui vient d'être activé.
+// Il garde enfin le journal des dernières lignes de log (logStore.ts).
 import { MODULES, featureCssFile } from "../modules";
 import { matchPatterns, matchPatternsAll } from "../shared/domains";
-import { createLogger, setLogLevel } from "../shared/log";
+import { createLogger, setLogLevel, setLogSink } from "../shared/log";
+import { cleanLine, createLogStore } from "../shared/logStore";
 import { ALL_SITES, hasAllSitesAccess } from "../shared/access";
 import { MAL_ORIGINS, malUrl, parseMalPage } from "../modules/voiranime/animeinfo";
 import { malCharactersUrl, parseMalCast, parseMalCharacters } from "../modules/voiranime/cast";
 import { parseMalThemes } from "../modules/voiranime/themes";
-import { MSG_FETCH, MSG_MAL, MSG_MAL_CAST, MSG_SYNC, type FetchReply, type MalCastReply, type MalReply, type Message } from "../shared/messages";
+import {
+  MSG_FETCH,
+  MSG_LOG,
+  MSG_LOG_CLEAR,
+  MSG_MAL,
+  MSG_MAL_CAST,
+  MSG_SYNC,
+  type FetchReply,
+  type MalCastReply,
+  type MalReply,
+  type Message,
+} from "../shared/messages";
 import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
 import {
   GENERIC_ADAPTIVE_JS,
@@ -30,6 +43,8 @@ import {
 } from "../shared/sites";
 
 const log = createLogger("bg");
+const logStore = createLogStore();
+setLogSink((line) => logStore.add([{ ...line, where: "service worker" }]));
 const ID_PREFIX = "dme-";
 
 async function granted(domains: string[]): Promise<string[]> {
@@ -293,6 +308,14 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, reply) => {
   }
   if (msg?.type === MSG_MAL_CAST) {
     void malCharacters(msg.id).then(reply);
+    return true;
+  }
+  if (msg?.type === MSG_LOG) {
+    if (Array.isArray(msg.lines)) logStore.add(msg.lines.slice(0, 100).map(cleanLine).filter((l) => l !== null));
+    return false;
+  }
+  if (msg?.type === MSG_LOG_CLEAR) {
+    void logStore.clear().then(() => reply({ ok: true }));
     return true;
   }
   return false;

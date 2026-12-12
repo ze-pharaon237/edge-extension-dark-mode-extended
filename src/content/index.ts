@@ -10,6 +10,7 @@
 // (FeatureDef.htmlAttrs).
 import { FEATURE_SCRIPTS } from "../modules/scripts";
 import { createLogger, setLogLevel } from "../shared/log";
+import { relayLogs } from "../shared/logStore";
 import type { OptionValues } from "../modules/types";
 import { MSG_SYNC } from "../shared/messages";
 import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
@@ -105,6 +106,7 @@ function apply(settings: Settings): void {
 // Injecté à la fois par l'enregistrement et, après une autorisation, par executeScript
 if (!window.__dmeLoaded) {
   window.__dmeLoaded = true;
+  relayLogs(location.hostname);
   void loadSettings().then(apply);
   onSettingsChanged((next) => apply(next));
 }

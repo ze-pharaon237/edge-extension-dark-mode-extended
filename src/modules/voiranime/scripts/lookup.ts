@@ -6,6 +6,7 @@
 //   - « Est-ce … ? » : la réponse est donnée dans Infos anime ; les autres
 //     fonctionnalités sont prévenues quand un anime est confirmé.
 import { DAY, cacheGet, cacheSet } from "../../../shared/cache";
+import { aniKey, choiceKey } from "../cacheKeys";
 import { createLogger } from "../../../shared/log";
 import { MSG_MAL, MSG_MAL_CAST, type MalCastReply, type MalReply } from "../../../shared/messages";
 import {
@@ -47,9 +48,7 @@ export interface LookupTtl {
 /** Durées par défaut, pour les fonctionnalités autres qu'Infos anime (mêmes défauts qu'elle). */
 export const DEFAULT_LOOKUP_TTL: LookupTtl = { found: DAY, none: 3 * DAY };
 
-// Clés : les catégories du cache affichées dans les options (module.ts) en dépendent
-export const aniKey = (slug: string) => `voiranime:anilist:${slug}`;
-export const choiceKey = (slug: string) => `voiranime:anime-choice:${slug}`;
+export { aniKey, choiceKey };
 
 export async function save(key: string, value: unknown, ttl: number): Promise<void> {
   if (ttl > 0) await cacheSet(key, value, ttl);

@@ -6,6 +6,7 @@
 // « Next » (CSS : order) ; fiche, à droite de « Dernier EP ».
 import { DAY, HOUR, cacheGet, cacheSet } from "../../../shared/cache";
 import { createLogger } from "../../../shared/log";
+import { versionKey } from "../cacheKeys";
 import type { FeatureScript } from "../../types";
 import { LANG_LABEL, otherVersion, titleHasEpisode, type OtherVersion } from "../versions";
 import { whenReady } from "./dom";
@@ -56,7 +57,7 @@ async function check(other: OtherVersion, signal: AbortSignal): Promise<boolean>
 
 /** L'autre version existe-t-elle ? Réponse en cache si possible. */
 async function exists(other: OtherVersion, signal: AbortSignal): Promise<boolean> {
-  const key = `voiranime:version:${other.path}`;
+  const key = versionKey(other.path);
   const cached = await cacheGet<boolean>(key);
   if (cached !== undefined) return cached;
   const found = await check(other, signal);

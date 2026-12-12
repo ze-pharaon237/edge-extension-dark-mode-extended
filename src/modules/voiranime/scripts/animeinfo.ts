@@ -17,6 +17,7 @@
 //     s'appliquent en direct ; les requêtes manquantes sont faites à ce moment-là.
 import { cacheGet } from "../../../shared/cache";
 import { createLogger } from "../../../shared/log";
+import { malKey } from "../cacheKeys";
 import type { FeatureScript, OptionValues } from "../../types";
 import { readOrder } from "../../../shared/settings";
 import {
@@ -66,7 +67,6 @@ let view: View | null = null;
 let pending: PageData | null = null;
 
 // Clé : la catégorie du cache affichée dans les options (module.ts) en dépend
-const malKey = (id: number) => `voiranime:mal:${id}`;
 
 const ttl = (option: string) => TTL[String(values[option])] ?? 0;
 /** Données cochées d'une ligne, dans l'ordre choisi. */

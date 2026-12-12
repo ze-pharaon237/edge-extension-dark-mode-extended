@@ -8,6 +8,7 @@ export const HEADER_ATTR = {
   lang: "data-dme-va-header-lang",
   genres: "data-dme-va-header-genres",
   scroll: "data-dme-va-header-scroll",
+  narrow: "data-dme-va-header-narrow",
 } as const;
 
 export const header: FeatureDef = {
@@ -49,6 +50,18 @@ export const header: FeatureDef = {
         { value: "hide", label: "Caché en descendant, réaffiché en remontant" },
       ],
     },
+    {
+      id: "narrow",
+      type: "choice",
+      label: "Largeur du contenu limitée",
+      hint: "Quand Personnalisation → Largeur maximale est à 1800 ou 1400 px. Dans tous les cas, le menu rétrécit s'il manque de place.",
+      default: "shrink",
+      choices: [
+        { value: "shrink", label: "Menu qui rétrécit" },
+        { value: "full", label: "En-tête en pleine largeur" },
+        { value: "adapt", label: "Contenu qui s'adapte : logo plus petit, recherche derrière la loupe" },
+      ],
+    },
   ],
   htmlAttrs(v: OptionValues) {
     const attrs: Record<string, string> = {};
@@ -56,6 +69,7 @@ export const header: FeatureDef = {
     if (v.searchLang === "vf" || v.searchLang === "vostfr") attrs[HEADER_ATTR.lang] = v.searchLang;
     if (v.genres === false) attrs[HEADER_ATTR.genres] = "hidden";
     if (v.scroll === "hide") attrs[HEADER_ATTR.scroll] = "hide";
+    if (v.narrow === "full" || v.narrow === "adapt") attrs[HEADER_ATTR.narrow] = v.narrow;
     return attrs;
   },
 };

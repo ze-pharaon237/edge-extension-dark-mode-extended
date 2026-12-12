@@ -1,5 +1,6 @@
 // Personnalisation du thème VoirAnime : réécrit les variables du thème
 // (css/theme/00-tokens.css) en style en ligne sur <html>. Pas de CSS ni de script propre.
+// Largeur limitée : signalée aussi par un attribut, lu par l'en-tête (css/header.css).
 import type { FeatureDef, OptionValues } from "../types";
 
 export const DEFAULT_ACCENT = "#7289da";
@@ -18,6 +19,9 @@ const AMOLED: Record<string, string> = {
 const POSTER_SIZES: Record<string, number> = { small: 170, normal: 220, large: 280 };
 
 const MAX_WIDTHS: Record<string, string> = { full: "none", "1400": "1400px", "1800": "1800px" };
+
+/** Attribut posé sur <html> quand la largeur du contenu est limitée (valeur : la largeur). */
+export const MAXWIDTH_ATTR = "data-dme-va-maxwidth";
 
 /** Luminance relative (WCAG) d'une couleur #rrggbb. */
 function luminance(hex: string): number {
@@ -84,5 +88,8 @@ export const custom: FeatureDef = {
     const width = MAX_WIDTHS[String(v.maxWidth)];
     if (width && v.maxWidth !== "full") vars["--va-container"] = width;
     return vars;
+  },
+  htmlAttrs(v: OptionValues): Record<string, string> {
+    return MAX_WIDTHS[String(v.maxWidth)] && v.maxWidth !== "full" ? { [MAXWIDTH_ATTR]: String(v.maxWidth) } : {};
   },
 };

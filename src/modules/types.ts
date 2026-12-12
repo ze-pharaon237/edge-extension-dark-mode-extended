@@ -95,6 +95,14 @@ export interface FeatureDef {
 export interface CacheUse {
   prefix: string;
   label: string;
+  /** Ce sont des choix de l'utilisateur, pas des données à relire : toujours sauvegardés. */
+  keep?: boolean;
+}
+
+/** Choix mémorisé hors réglages (stockage local), sauvegardé avec la configuration. */
+export interface MemoryUse {
+  key: string;
+  label: string;
 }
 
 /**
@@ -127,5 +135,12 @@ export interface ModuleDef {
   keepStylesheets?: string[];
   /** Ce que le module garde en cache, par catégorie : affiché et vidable dans les options. */
   caches?: CacheUse[];
+  /**
+   * Entrées du cache qui concernent une page (clés sans le préfixe du stockage) : la popup
+   * propose de les vider, pour relire ses données.
+   */
+  pageCache?: (url: URL) => Promise<string[]>;
+  /** Choix mémorisés hors réglages (stockage local). */
+  memory?: MemoryUse[];
   features: FeatureDef[];
 }

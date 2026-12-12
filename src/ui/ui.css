@@ -412,3 +412,73 @@ kbd {
 .site-keys kbd {
   min-width: 2.4em;
 }
+
+button.danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 15%, var(--bg-raised));
+}
+
+/* Sauvegarde : aperçu du fichier choisi avant l'import */
+.backup-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Log : une ligne par entrée, plus récentes en haut */
+.log-lines {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.log-lines li {
+  display: grid;
+  grid-template-columns: 7.5em 3.8em 9em 1fr;
+  gap: 10px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.log-lines .log-time,
+.log-lines .log-ctx {
+  color: var(--text-dim);
+}
+
+.log-lines .log-ctx small {
+  overflow-wrap: anywhere;
+}
+
+.log-lines .log-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.log-lines .log-debug .log-level {
+  color: var(--text-dim);
+}
+
+.log-lines .log-warn .log-level {
+  color: var(--warn);
+}
+
+.log-lines .log-error .log-level,
+.log-lines .log-error .log-text {
+  color: var(--error);
+}
+
+/* La page Log a besoin de largeur */
+.page:has(.log-lines) {
+  max-width: 1100px;
+}
