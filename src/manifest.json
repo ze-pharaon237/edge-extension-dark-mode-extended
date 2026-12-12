@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Dark Mode Extended",
+  "version": "0.0.1",
+  "description": "Thème sombre pour les sites, avec des modules propres à chaque site.",
+  "update_url": "https://ze-pharaon237.github.io/edge-catalogue/update.xml"
+}

@@ -1,0 +1,40 @@
+# Publie une release (CRX signé) quand la version du manifest dépasse la dernière release.
+# Pour publier : augmenter "version" dans src/manifest.json, merger sur main.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # Tant que le projet n'a pas de code (pas de package.json), il n'y a rien à construire.
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      buildable: ${{ steps.check.outputs.buildable }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: check
+        run: |
+          if [ -f package.json ]; then
+            echo "buildable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Pas encore de code source (package.json absent) : rien à publier."
+            echo "buildable=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: check
+    if: needs.check.outputs.buildable == 'true'
+    uses: ze-pharaon237/edge-catalogue/.github/workflows/release-extension.yml@main
+    with:
+      node-version: "26"
+      build: npm ci && npm run build
+      directory: dist
+    secrets:
+      CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+      CATALOGUE_TOKEN: ${{ secrets.CATALOGUE_TOKEN }}
