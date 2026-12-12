@@ -1,6 +1,7 @@
 import type { ModuleDef } from "../types";
 import { custom } from "./custom";
 import { header } from "./header";
+import { navbar } from "./navbar";
 import { player } from "./player";
 import { versions } from "./versions";
 
@@ -25,6 +26,7 @@ export const voiranime: ModuleDef = {
     header,
     player,
     versions,
+    navbar,
     custom,
   ],
 };

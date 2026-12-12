@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { custom, textOnAccent } from "../src/modules/voiranime/custom";
 import { header } from "../src/modules/voiranime/header";
+import { navbar } from "../src/modules/voiranime/navbar";
 import { withDefaults } from "../src/shared/settings";
 
 const featureOf = (raw: unknown) => withDefaults({ modules: { voiranime: { features: { custom: raw } } } }).modules.voiranime!.features.custom!;
@@ -72,4 +73,21 @@ describe("attributs de l'en-tête", () => {
       "data-dme-va-header-genres": "hidden",
       "data-dme-va-header-scroll": "hide",
     }));
+});
+
+describe("attributs de la barre de navigation", () => {
+  const attrs = (values: Record<string, unknown>) =>
+    navbar.htmlAttrs!(
+      withDefaults({ modules: { voiranime: { features: { navbar: { values } } } } }).modules.voiranime!.features.navbar!.values,
+    );
+
+  it("toujours posés, défauts : sous la vidéo, au centre, normale", () =>
+    expect(attrs({})).toEqual({
+      "data-dme-va-navbar-position": "below",
+      "data-dme-va-navbar-layout": "center",
+      "data-dme-va-navbar-size": "normal",
+    }));
+
+  it("valeur inconnue remplacée par le défaut", () =>
+    expect(attrs({ layout: "diagonale", position: "above" })["data-dme-va-navbar-layout"]).toBe("center"));
 });

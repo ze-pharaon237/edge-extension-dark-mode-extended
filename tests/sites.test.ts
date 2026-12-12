@@ -5,6 +5,7 @@ import { GENERIC_ADAPTIVE_JS, cssFilesFor, jsFilesFor, siteState, wantsAdaptive 
 const THEME = "modules/voiranime/theme.css";
 const HEADER = "modules/voiranime/header.css";
 const VERSIONS = "modules/voiranime/versions.css";
+const NAVBAR = "modules/voiranime/navbar.css";
 
 const settings = (over: Record<string, unknown> = {}) =>
   withDefaults({ filters: { include: ["example.com"], exclude: ["exclu.voiranime.cx"] }, ...over });
@@ -37,7 +38,7 @@ describe("siteState", () => {
 
 describe("fichiers par site", () => {
   it("module actif : CSS de ses fonctionnalités, pas de script générique", () => {
-    expect(cssFilesFor(settings(), "voiranime.cx")).toEqual([THEME, HEADER, VERSIONS]);
+    expect(cssFilesFor(settings(), "voiranime.cx")).toEqual([THEME, HEADER, VERSIONS, NAVBAR]);
     expect(jsFilesFor(settings(), "voiranime.cx")).toEqual([]);
   });
   it("site inclus : script du mode adaptatif, pas de CSS de module", () => {

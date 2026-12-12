@@ -1,0 +1,117 @@
+/* Barre de navigation d'épisode (voir navbar.ts) : variantes de la barre du thème
+   (css/theme/40-episode.css : #manga-reading-nav-foot, flex ; Prev order 1, lecteur,
+   épisode et VF order 2, Next order 3). Sans effet si le thème est coupé. */
+
+&:not([data-dme-off-voiranime-theme])[data-dme-va-navbar-layout] {
+  /* --- Taille : l'unité fluide est redéfinie pour le contenu de la barre seulement. Pas
+     sur #manga-reading-nav-foot : sa largeur (celle de la vidéo, 40-episode.css) est
+     calculée avec cette unité, la barre dépasserait alors de la vidéo. --- */
+
+  &[data-dme-va-navbar-size="xsmall"] #manga-reading-nav-foot .wp-manga-nav {
+    --va-u: calc(var(--va-u-base) * 0.68);
+  }
+
+  &[data-dme-va-navbar-size="small"] #manga-reading-nav-foot .wp-manga-nav {
+    --va-u: calc(var(--va-u-base) * 0.82);
+  }
+
+  &[data-dme-va-navbar-size="large"] #manga-reading-nav-foot .wp-manga-nav {
+    --va-u: calc(var(--va-u-base) * 1.2);
+  }
+
+  /* --- Position : la barre et la vidéo sont sœurs dans une colonne flex --- */
+
+  &[data-dme-va-navbar-position="above"] .reading-content-wrap .c-blog-post {
+    > * {
+      order: 3;
+    }
+    > #manga-reading-nav-head {
+      order: 0;
+    }
+    > #manga-reading-nav-foot {
+      order: 1;
+      /* De l'air entre le titre de l'épisode et la barre */
+      margin-top: calc(18 * var(--va-u));
+    }
+    > .entry-content {
+      order: 2;
+    }
+  }
+
+  /* --- Places fixes : Prev et Next ont une largeur minimale commune ; absents
+     (premier ou dernier épisode), un vide de cette largeur garde leur place. .nav-links
+     est en display: contents, ses ::before / ::after sont donc des cases de la barre. --- */
+
+  #manga-reading-nav-foot .wp-manga-nav {
+    --dme-va-slot: calc(130 * var(--va-u));
+
+    .select-pagination .btn {
+      min-width: var(--dme-va-slot);
+      text-align: center;
+    }
+
+    .nav-links:not(:has(.nav-previous))::before,
+    .nav-links:not(:has(.nav-next))::after {
+      content: "";
+      flex: none;
+      width: var(--dme-va-slot);
+    }
+
+    .nav-links::before {
+      order: 1;
+    }
+
+    .nav-links::after {
+      order: 3;
+    }
+  }
+
+  /* --- Dispositions (« center » : celle du thème) --- */
+
+  &[data-dme-va-navbar-layout="left"] #manga-reading-nav-foot .wp-manga-nav {
+    justify-content: flex-start;
+  }
+
+  &[data-dme-va-navbar-layout="right"] #manga-reading-nav-foot .wp-manga-nav {
+    justify-content: flex-end;
+  }
+
+  /* Prev et Next aux extrémités : leurs cases se partagent la place qui reste, le
+     groupe du milieu est donc centré */
+  &[data-dme-va-navbar-layout="ends"] #manga-reading-nav-foot .wp-manga-nav {
+    .nav-previous,
+    .nav-next,
+    .nav-links::before,
+    .nav-links::after {
+      display: flex;
+      flex: 1 1 0;
+      min-width: var(--dme-va-slot);
+    }
+
+    .nav-next {
+      justify-content: flex-end;
+    }
+  }
+
+  /* Comme le site : lecteur, épisode, VF à gauche ; Prev, Next à droite */
+  &[data-dme-va-navbar-layout="site"] #manga-reading-nav-foot .wp-manga-nav {
+    justify-content: flex-start;
+
+    .selectpicker_version,
+    .selectpicker_chapter,
+    .dme-va-version {
+      order: 1;
+    }
+
+    .nav-previous,
+    .nav-links::before {
+      order: 2;
+      margin-left: auto;
+    }
+
+    .nav-next,
+    .nav-links::after {
+      order: 3;
+    }
+  }
+}
