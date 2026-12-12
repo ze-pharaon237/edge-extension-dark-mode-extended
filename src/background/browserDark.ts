@@ -1,8 +1,8 @@
 // Mode sombre générique « navigateur » : le mode sombre automatique de Chromium (celui de
 // l'inspecteur, Rendering → Auto dark mode), activé onglet par onglet via l'API de
 // débogage. Contrepartie : tant qu'un onglet est concerné, Edge affiche le bandeau
-// « … a commencé le débogage de ce navigateur ». Permission "debugger" optionnelle,
-// demandée quand ce mode est choisi.
+// « … a commencé le débogage de ce navigateur ». La permission "debugger" est requise
+// (Chromium ne l'accepte pas en optionnelle) ; rien n'est attaché hors de ce mode.
 import { createLogger } from "../shared/log";
 import type { Settings } from "../shared/settings";
 import { wantsBrowserDark } from "../shared/sites";
@@ -15,7 +15,6 @@ const attached = new Set<number>();
 let listening = false;
 
 function api(): typeof chrome.debugger | undefined {
-  // Absente tant que la permission optionnelle n'est pas accordée
   return (chrome as { debugger?: typeof chrome.debugger }).debugger;
 }
 

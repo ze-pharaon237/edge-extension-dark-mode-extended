@@ -81,17 +81,7 @@ function DomainList(props: {
 
 function GeneralPage(props: { settings: Settings }) {
   const { settings } = props;
-  const [error, setError] = useState("");
-
-  const setMethod = (method: GenericMethod) => {
-    setError("");
-    if (method === "invert") return set((s) => (s.generic.method = method));
-    // Le mode du navigateur passe par l'API de débogage : permission demandée maintenant
-    void chrome.permissions.request({ permissions: ["debugger"] }).then((ok) => {
-      if (ok) set((s) => (s.generic.method = method));
-      else setError("Permission refusée : l'inversion reste active.");
-    });
-  };
+  const setMethod = (method: GenericMethod) => set((s) => (s.generic.method = method));
 
   return (
     <>
@@ -139,7 +129,6 @@ function GeneralPage(props: { settings: Settings }) {
           </small>
         </span>
       </label>
-      {error && <span class="error">{error}</span>}
     </>
   );
 }
