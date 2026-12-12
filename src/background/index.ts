@@ -1,9 +1,10 @@
 // Service worker : traduit les réglages en ce que le navigateur applique lui-même dès le
 // début du chargement d'une page (donc sans flash) :
-//   - content scripts enregistrés : le script commun (content.js) et le CSS de chaque
-//     fonctionnalité active, sur les domaines autorisés de chaque module ;
-//   - règles réseau dynamiques : blocage des feuilles de style du site quand un module
-//     les remplace (prototype).
+//   - content scripts enregistrés : le script commun (content.js), le CSS de chaque
+//     fonctionnalité active et, pour un module qui remplace les styles du site,
+//     replace.js, sur les domaines autorisés de chaque module ;
+//   - règles réseau dynamiques : blocage des feuilles de style chargées par le site
+//     quand son module les remplace.
 // Sur les onglets déjà ouverts, le content script coupe en direct (attributs sur <html>)
 // et ce worker injecte le CSS de ce qui vient d'être activé.
 import { MODULES, featureCssFile } from "../modules";
@@ -39,6 +40,14 @@ async function syncContentScripts(settings: Settings, granted: Record<string, st
     scripts.push({ id: `${ID_PREFIX}core`, js: ["content.js"], matches: matchPatternsAll(all), runAt: "document_start" });
   }
 
+  if (settings.enabled) {
+    for (const m of MODULES) {
+      const domains = granted[m.id] ?? [];
+      if (!m.replaceSiteStyles || !settings.modules[m.id]?.enabled || !domains.length) continue;
+      scripts.push({ id: `${ID_PREFIX}${m.id}-replace`, js: ["replace.js"], matches: matchPatternsAll(domains), runAt: "document_start" });
+    }
+  }
+
   for (const key of activeCssFeatures(settings)) {
     const [moduleId, featureId] = key.split("/") as [string, string];
     const domains = granted[moduleId] ?? [];
@@ -65,16 +74,13 @@ async function syncNetworkRules(settings: Settings, granted: Record<string, stri
     for (const m of MODULES) {
       const ms = settings.modules[m.id];
       const domains = granted[m.id] ?? [];
-      if (!ms?.enabled || !ms.replaceSiteStyles || !domains.length) continue;
+      if (!m.replaceSiteStyles || !ms?.enabled || !domains.length) continue;
       rules.push({
         id: rules.length + 1,
         priority: 1,
         action: { type: dnr.RuleActionType.BLOCK },
-        condition: {
-          resourceTypes: [dnr.ResourceType.STYLESHEET],
-          requestDomains: domains,
-          initiatorDomains: domains,
-        },
+        // Toute feuille chargée par les pages du site, y compris d'autres domaines (polices…)
+        condition: { resourceTypes: [dnr.ResourceType.STYLESHEET], initiatorDomains: domains },
       });
     }
   }

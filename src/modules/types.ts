@@ -16,5 +16,11 @@ export interface ModuleDef {
   name: string;
   /** Domaines par défaut ; modifiables dans les options. */
   defaultDomains: string[];
+  /**
+   * Le module remplace entièrement les styles du site (feuilles bloquées à la source,
+   * <style> en ligne coupés) au lieu de s'y superposer : son CSS n'a pas besoin de
+   * !important.
+   */
+  replaceSiteStyles: boolean;
   features: FeatureDef[];
 }

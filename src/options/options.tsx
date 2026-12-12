@@ -98,13 +98,6 @@ function ModuleCard(props: { module: ModuleDef; settings: Settings }) {
           onChange={(v) => set((s) => (s.modules[module.id]!.features[f.id] = { enabled: v }))}
         />
       ))}
-      <Switch
-        label="Remplacer les styles du site"
-        hint="Prototype : bloque les feuilles de style d'origine du site au lieu de s'y superposer."
-        checked={ms.replaceSiteStyles}
-        disabled={!ms.enabled}
-        onChange={(v) => set((s) => (s.modules[module.id]!.replaceSiteStyles = v))}
-      />
     </div>
   );
 }

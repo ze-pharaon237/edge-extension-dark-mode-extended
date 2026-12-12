@@ -4,11 +4,11 @@
 //   data-dme-off                      extension coupée
 //   data-dme-off-<module>             module coupé
 //   data-dme-off-<module>-<fonction>  fonctionnalité coupée
-// Il gère aussi, en direct, le remplacement des styles du site (prototype).
-import { hostMatches } from "../shared/domains";
+// Il active ou rétablit aussi, en direct, les styles d'origine du site.
 import { createLogger, setLogLevel } from "../shared/log";
 import { MSG_SYNC } from "../shared/messages";
 import { loadSettings, moduleForHost, onSettingsChanged, type Settings } from "../shared/settings";
+import { isReplacing, startReplacing, stopReplacing } from "../shared/siteStyles";
 
 declare global {
   interface Window {
@@ -24,60 +24,32 @@ function setFlag(name: string, on: boolean): void {
   else root.removeAttribute(name);
 }
 
-/** Feuilles de style <link> servies par le site lui-même. */
-function siteStylesheets(domain: string): HTMLLinkElement[] {
-  return [...document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"]')].filter((l) => {
-    try {
-      return hostMatches(new URL(l.href).hostname, domain);
-    } catch {
-      return false;
-    }
-  });
-}
-
-let replacing: boolean | null = null; // état appliqué ; null = pas encore appliqué
-
-async function applySiteStyles(replace: boolean, domain: string): Promise<void> {
-  const first = replacing === null;
-  if (replacing === replace) return;
-  replacing = replace;
-  if (first && !replace) return; // rien à rétablir
-
+async function applySiteStyles(replace: boolean): Promise<void> {
   if (replace) {
-    // Normalement déjà bloquées par les règles réseau ; celles qui seraient passées
-    // (ou déjà chargées, si l'option vient d'être activée) sont désactivées.
-    for (const l of siteStylesheets(domain)) l.disabled = true;
-    if (!first) log.info("styles du site désactivés");
-    return;
+    if (!isReplacing()) log.info("styles du site coupés");
+    startReplacing();
+  } else if (isReplacing()) {
+    // Attendre que le blocage réseau soit levé avant de relancer les feuilles bloquées
+    await chrome.runtime.sendMessage({ type: MSG_SYNC }).catch(() => {});
+    stopReplacing();
+    log.info("styles du site rétablis");
   }
-
-  // Coupé en direct : attendre que le blocage réseau soit levé, puis rétablir
-  await chrome.runtime.sendMessage({ type: MSG_SYNC }).catch(() => {});
-  for (const l of siteStylesheets(domain)) {
-    l.disabled = false;
-    // Bloquée au chargement (pas de feuille) : un clone relance le téléchargement
-    if (!l.sheet) l.replaceWith(l.cloneNode());
-  }
-  log.info("styles du site rétablis");
 }
 
 function apply(settings: Settings): void {
   setLogLevel(settings.logLevel);
-  const found = moduleForHost(settings, location.hostname);
   setFlag("data-dme-off", !settings.enabled);
+  const found = moduleForHost(settings, location.hostname);
   if (!found) {
     log.debug("aucun module pour", location.hostname);
+    void applySiteStyles(false);
     return;
   }
   const { module, domain } = found;
   const ms = settings.modules[module.id]!;
   setFlag(`data-dme-off-${module.id}`, !ms.enabled);
   for (const f of module.features) setFlag(`data-dme-off-${module.id}-${f.id}`, !ms.features[f.id]?.enabled);
-
-  const replace = settings.enabled && ms.enabled && ms.replaceSiteStyles;
-  const run = () => void applySiteStyles(replace, domain);
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run, { once: true });
-  else run();
+  void applySiteStyles(settings.enabled && ms.enabled && module.replaceSiteStyles);
   log.debug(`module ${module.name} (${domain}) :`, ms.enabled ? "actif" : "coupé");
 }
 

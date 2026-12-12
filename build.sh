@@ -7,14 +7,17 @@
 # Un chemin absolu est monté dans le conteneur ; un chemin relatif l'est déjà (projet).
 #
 # Arguments : remplacent la commande du conteneur, ex. `./build.sh npm test`.
+# Forcer la sortie : `DIST_DIR=./dist ./build.sh` (ignore .env.local).
 set -eu
 cd "$(dirname "$0")"
 
+# Une valeur passée en ligne de commande (DIST_DIR=… ./build.sh) l'emporte sur .env.local
+cli_dist="${DIST_DIR:-}"
 if [ -f .env.local ]; then
   # shellcheck disable=SC1091
   . ./.env.local
 fi
-DIST_DIR="${DIST_DIR:-./dist}"
+DIST_DIR="${cli_dist:-${DIST_DIR:-./dist}}"
 
 case "$DIST_DIR" in
   /*)

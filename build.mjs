@@ -35,6 +35,7 @@ async function prepareOutDir() {
 const entries = {
   "background/index.ts": "background.js",
   "content/index.ts": "content.js",
+  "content/replace.ts": "replace.js",
   "popup/popup.tsx": "popup/popup.js",
   "options/options.tsx": "options/options.js",
 };

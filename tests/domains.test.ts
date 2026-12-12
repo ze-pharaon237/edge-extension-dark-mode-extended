@@ -49,7 +49,7 @@ describe("réglages", () => {
   it("défauts complets à partir de rien", () => {
     const s = withDefaults(undefined);
     expect(s.enabled).toBe(true);
-    expect(s.modules.voiranime).toMatchObject({ enabled: true, domains: ["voiranime.cx"], replaceSiteStyles: false });
+    expect(s.modules.voiranime).toMatchObject({ enabled: true, domains: ["voiranime.cx"] });
     expect(s.modules.voiranime?.features.theme?.enabled).toBe(true);
   });
 

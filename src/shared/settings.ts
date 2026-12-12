@@ -11,8 +11,6 @@ export interface FeatureSettings {
 export interface ModuleSettings {
   enabled: boolean;
   domains: string[];
-  /** Prototype : bloque les feuilles de style du site au lieu de s'y superposer. */
-  replaceSiteStyles: boolean;
   features: Record<string, FeatureSettings>;
 }
 
@@ -28,7 +26,6 @@ function defaultModule(m: ModuleDef): ModuleSettings {
   return {
     enabled: true,
     domains: [...m.defaultDomains],
-    replaceSiteStyles: false,
     features: Object.fromEntries(m.features.map((f) => [f.id, { enabled: f.defaultEnabled }])),
   };
 }
@@ -42,7 +39,6 @@ export function withDefaults(raw: unknown): Settings {
     modules[m.id] = {
       enabled: saved.enabled ?? def.enabled,
       domains: Array.isArray(saved.domains) ? saved.domains : def.domains,
-      replaceSiteStyles: saved.replaceSiteStyles ?? def.replaceSiteStyles,
       features: Object.fromEntries(
         m.features.map((f) => [f.id, { enabled: saved.features?.[f.id]?.enabled ?? f.defaultEnabled }]),
       ),
