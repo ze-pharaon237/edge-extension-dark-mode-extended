@@ -328,6 +328,20 @@ p {
   border-left: 2px solid var(--border);
 }
 
+/* Intertitre d'un groupe de réglages */
+.feature-options .option-section {
+  margin: 6px 0 -2px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.feature-options .option-section:first-child {
+  margin-top: 0;
+}
+
 .feature-options input[type="color"] {
   width: 44px;
   height: 28px;
@@ -347,6 +361,19 @@ select:disabled {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* Liste à cases ordonnée (réglage « order ») */
+.order-option .order-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.order-option .order-item input {
+  margin-top: 3px;
+  accent-color: var(--accent);
 }
 
 .list-option .rank {

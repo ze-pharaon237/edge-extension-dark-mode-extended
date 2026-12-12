@@ -1,13 +1,52 @@
 // Description d'un module de site et de ses fonctionnalités.
 
+/** Condition sur un réglage « choice » de la même fonctionnalité : sa valeur est l'une de `values`. */
+export interface OptionCondition {
+  option: string;
+  values: string[];
+}
+
+/** Commun à tous les réglages. */
+interface OptionBase {
+  id: string;
+  label: string;
+  /** Intertitre affiché avant ce réglage dans les options (début d'un groupe). */
+  section?: string;
+  /** Réglage grisé (sans effet) quand la condition n'est pas remplie. */
+  requires?: OptionCondition;
+}
+
 /** Réglage d'une fonctionnalité, en plus de son interrupteur. */
 export type OptionDef =
   /** Couleur #rrggbb */
-  | { id: string; type: "color"; label: string; default: string }
-  | { id: string; type: "toggle"; label: string; hint?: string; default: boolean }
-  | { id: string; type: "choice"; label: string; default: string; choices: { value: string; label: string }[] }
+  | (OptionBase & { type: "color"; default: string })
+  | (OptionBase & { type: "toggle"; hint?: string; default: boolean })
+  | (OptionBase & { type: "choice"; hint?: string; default: string; choices: { value: string; label: string }[] })
   /** Liste ordonnée de noms ; suggestions : noms proposés à l'ajout */
-  | { id: string; type: "list"; label: string; hint?: string; default: string[]; suggestions?: string[] };
+  | (OptionBase & { type: "list"; hint?: string; default: string[]; suggestions?: string[] })
+  /**
+   * Éléments fixes, chacun coché ou non, dans un ordre réglable. Valeur : tous les
+   * identifiants dans l'ordre, précédés de « - » quand l'élément est décoché.
+   */
+  | (OptionBase & { type: "order"; hint?: string; items: OrderItem[]; default: string[] });
+
+export interface OrderItem {
+  id: string;
+  label: string;
+  hint?: string;
+}
+
+/** Accès à un site tiers dont une fonctionnalité a besoin (permission optionnelle). */
+export interface FeatureAccess {
+  /** Motifs d'adresse demandés (ex. "https://myanimelist.net/*") */
+  origins: string[];
+  /** Nom du site, affiché dans les options */
+  site: string;
+  /** À quoi sert l'accès */
+  why: string;
+  /** Accès utile seulement si la condition est remplie */
+  requires?: OptionCondition;
+}
 
 export type OptionValue = string | boolean | string[];
 export type OptionValues = Record<string, OptionValue>;
@@ -32,6 +71,14 @@ export interface FeatureDef {
    * mis à jour en direct, retirés à l'arrêt.
    */
   htmlAttrs?: (values: OptionValues) => Record<string, string>;
+  /** Accès à un site tiers, demandé depuis les options. */
+  access?: FeatureAccess;
+}
+
+/** Une catégorie du cache d'un module (clés « <module>:<prefix>… »). */
+export interface CacheUse {
+  prefix: string;
+  label: string;
 }
 
 /**
@@ -62,7 +109,7 @@ export interface ModuleDef {
    * d'adresse, cherchés tels quels dans l'URL de la feuille.
    */
   keepStylesheets?: string[];
-  /** Ce que le module garde en cache (clés « <id>:… »), affiché dans les options. */
-  cacheUse?: string;
+  /** Ce que le module garde en cache, par catégorie : affiché et vidable dans les options. */
+  caches?: CacheUse[];
   features: FeatureDef[];
 }

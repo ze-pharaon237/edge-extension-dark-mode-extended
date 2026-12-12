@@ -42,7 +42,49 @@ function optionValue(o: OptionDef, saved: unknown): OptionValue {
       return o.choices.some((c) => c.value === saved) ? (saved as string) : o.default;
     case "list":
       return Array.isArray(saved) ? cleanList(saved) : [...o.default];
+    case "order":
+      return cleanOrder(o.items, saved, o.default);
   }
+}
+
+/** Élément d'un réglage « order » : identifiant et coché ou non. */
+export interface OrderEntry {
+  id: string;
+  on: boolean;
+}
+
+/** Valeur d'un réglage « order » lue : éléments dans l'ordre (valeur supposée valide). */
+export function readOrder(value: unknown): OrderEntry[] {
+  return Array.isArray(value)
+    ? value.filter((v): v is string => typeof v === "string").map((v) => ({ id: v.replace(/^-/, ""), on: !v.startsWith("-") }))
+    : [];
+}
+
+export const writeOrder = (entries: OrderEntry[]): string[] => entries.map((e) => (e.on ? e.id : `-${e.id}`));
+
+/**
+ * Valeur valide d'un réglage « order » : éléments connus, une fois chacun ; les éléments
+ * absents (ajoutés depuis) prennent leur état par défaut, à leur place par défaut.
+ */
+export function cleanOrder(items: { id: string }[], saved: unknown, def: string[]): string[] {
+  const known = new Set(items.map((i) => i.id));
+  const seen = new Set<string>();
+  const out: OrderEntry[] = [];
+  for (const e of readOrder(saved)) {
+    if (!known.has(e.id) || seen.has(e.id)) continue;
+    seen.add(e.id);
+    out.push(e);
+  }
+  const defaults = readOrder(def);
+  defaults.forEach((d, i) => {
+    if (seen.has(d.id) || !known.has(d.id)) return;
+    // Après l'élément qui le précède par défaut, s'il est là ; sinon en tête
+    const before = defaults.slice(0, i).reverse().find((p) => seen.has(p.id));
+    const at = before ? out.findIndex((e) => e.id === before.id) + 1 : 0;
+    out.splice(at, 0, d);
+    seen.add(d.id);
+  });
+  return writeOrder(out);
 }
 
 export const LIST_MAX_ITEMS = 20;

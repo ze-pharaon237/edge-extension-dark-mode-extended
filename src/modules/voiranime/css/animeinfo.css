@@ -1,0 +1,208 @@
+/* Infos anime AniList / MyAnimeList (bloc ajouté par scripts/animeinfo.ts à la fin des
+   infos de la fiche) : une ligne par source — nom de la source dans une colonne fixe,
+   données (intitulé discret, valeur claire), lien ↗ en bout de ligne.
+   Mesures et couleurs du thème quand il est là ; valeurs de repli sinon. */
+
+.dme-va-info {
+  --info-u: var(--va-u, 1px);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(10 * var(--info-u)) calc(20 * var(--info-u));
+  margin-top: calc(6 * var(--info-u));
+  padding: calc(14 * var(--info-u)) calc(18 * var(--info-u));
+  /* Se démarque à peine des infos du site */
+  background: rgb(255 255 255 / 4%);
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: var(--va-radius-lg, 8px);
+  font-size: calc(14 * var(--info-u));
+  line-height: 1.35;
+  /* Apparition en fondu (@keyframes ne s'imbrique pas dans l'enveloppe du build) */
+  transition: opacity 0.35s ease-out;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Chaque ligne occupe les trois colonnes de la grille : les noms des sources alignés */
+.dme-va-info-row {
+  display: contents;
+}
+
+.dme-va-info-src {
+  grid-column: 1;
+  color: var(--va-text-faint, #8a8f9c);
+  font-size: calc(12 * var(--info-u));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dme-va-info-items {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(6 * var(--info-u)) calc(22 * var(--info-u));
+}
+
+/* Donnée : intitulé discret, valeur claire (pas en gras), complément plus discret */
+.dme-va-info-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(6 * var(--info-u));
+  white-space: nowrap;
+}
+
+.dme-va-info-k {
+  color: var(--va-text-faint, #8a8f9c);
+  font-size: calc(13 * var(--info-u));
+}
+
+.dme-va-info-v {
+  color: var(--va-text, #e6e8f0);
+  font-size: calc(15 * var(--info-u));
+}
+
+.dme-va-info-x {
+  color: var(--va-text-dim, #b0b5c7);
+  font-size: calc(13 * var(--info-u));
+}
+
+/* Lien ↗ en bout de ligne */
+.dme-va-info-open {
+  grid-column: 3;
+  display: grid;
+  place-items: center;
+  width: calc(30 * var(--info-u));
+  height: calc(30 * var(--info-u));
+  border-radius: 50%;
+  color: var(--va-text-dim, #b0b5c7);
+  font-size: calc(16 * var(--info-u));
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+
+  &:hover {
+    background: color-mix(in srgb, var(--va-accent, #7289da) 20%, transparent);
+    color: var(--va-accent, #7289da);
+  }
+}
+
+/* Logos des liens (plateformes, site officiel, X) */
+.dme-va-info-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: calc(6 * var(--info-u));
+}
+
+.dme-va-info-logo {
+  display: grid;
+  place-items: center;
+  width: calc(26 * var(--info-u));
+  height: calc(26 * var(--info-u));
+  overflow: hidden;
+  background: var(--logo-bg, rgb(255 255 255 / 10%));
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: calc(6 * var(--info-u));
+  color: #fff;
+  font-size: calc(13 * var(--info-u));
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s, border-color 0.2s;
+
+  img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+  }
+
+  &:hover {
+    border-color: var(--va-accent, #7289da);
+    transform: translateY(calc(-1 * var(--info-u)));
+  }
+}
+
+.dme-va-info-name {
+  color: var(--va-accent, #7289da);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Correspondance proche : « Est-ce … ? Charger | Non » ; messages (introuvable, accès) */
+.dme-va-info-ask,
+.dme-va-info-note {
+  color: var(--va-text-dim, #b0b5c7);
+}
+
+.dme-va-info-btn {
+  padding: calc(5 * var(--info-u)) calc(14 * var(--info-u));
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 999px;
+  color: var(--va-text, inherit);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+
+  &:hover:not(:disabled) {
+    background: rgb(255 255 255 / 14%);
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--va-accent, #7289da);
+    outline-offset: 2px;
+  }
+}
+
+.dme-va-info-btn-yes {
+  background: var(--va-accent, #7289da);
+  border-color: var(--va-accent, #7289da);
+  color: var(--va-on-accent, #fff);
+
+  &:hover:not(:disabled) {
+    background: var(--va-accent, #7289da);
+    filter: brightness(1.12);
+  }
+}
+
+/* Écran étroit : nom de la source au-dessus de ses données */
+@media (max-width: 600px) {
+  .dme-va-info {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .dme-va-info-src {
+    grid-column: 1 / -1;
+    margin-bottom: calc(-4 * var(--info-u));
+  }
+
+  .dme-va-info-items {
+    grid-column: 1;
+  }
+
+  .dme-va-info-open {
+    grid-column: 2;
+  }
+}
+
+/* Avec le thème : toute la largeur, en dernier dans les infos (sous les titres
+   alternatifs) — rien ne se décale dans la colonne quand il arrive */
+&:not([data-dme-off-voiranime-theme]) .summary_content_wrap .dme-va-info {
+  order: 7;
+  flex-basis: 100%;
+}

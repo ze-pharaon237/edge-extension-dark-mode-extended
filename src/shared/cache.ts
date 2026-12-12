@@ -1,5 +1,5 @@
 // Cache local partagé par toute l'extension (chrome.storage.local), pour les résultats de
-// requêtes (existence d'une version VF / VOSTFR, plus tard Jikan…). Une clé de stockage
+// requêtes (existence d'une version VF / VOSTFR, infos AniList et MyAnimeList…). Une clé de stockage
 // par entrée (préfixe "cache:"), avec une date d'expiration ; la suite de la clé commence
 // par l'identifiant du module (« voiranime:… »), pour l'afficher et le vider module par
 // module. Purge automatique : à chaque écriture, de temps en temps, les entrées expirées

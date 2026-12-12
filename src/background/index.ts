@@ -8,13 +8,16 @@
 //       défaut ») : generic.js et son fond de secours ;
 //   - règles réseau dynamiques : blocage des feuilles de style chargées par un site
 //     dont le module les remplace.
+// Il fait aussi les téléchargements que les content scripts ne peuvent pas faire :
+// ressources du mode adaptatif, page MyAnimeList d'un anime (Infos anime de VoirAnime).
 // Sur les onglets déjà ouverts, le content script coupe en direct (attributs sur <html>)
 // et ce worker injecte ce qui vient d'être activé.
 import { MODULES, featureCssFile } from "../modules";
 import { matchPatterns, matchPatternsAll } from "../shared/domains";
 import { createLogger, setLogLevel } from "../shared/log";
 import { ALL_SITES, hasAllSitesAccess } from "../shared/access";
-import { MSG_FETCH, MSG_SYNC, type FetchReply, type Message } from "../shared/messages";
+import { MAL_ORIGINS, malUrl, parseMalPage } from "../modules/voiranime/animeinfo";
+import { MSG_FETCH, MSG_MAL, MSG_SYNC, type FetchReply, type MalReply, type Message } from "../shared/messages";
 import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
 import {
   GENERIC_ADAPTIVE_JS,
@@ -204,6 +207,23 @@ async function fetchFor(url: string): Promise<FetchReply> {
   }
 }
 
+const MAL_TIMEOUT = 10_000;
+
+/** Chiffres de la page MyAnimeList d'un anime (fonctionnalité Infos anime de VoirAnime). */
+async function malStats(id: number): Promise<MalReply> {
+  if (!Number.isSafeInteger(id) || id <= 0) return { ok: false, reason: "failed" };
+  if (!(await chrome.permissions.contains({ origins: MAL_ORIGINS }))) return { ok: false, reason: "access" };
+  try {
+    const res = await fetch(malUrl(id), { credentials: "omit", signal: AbortSignal.timeout(MAL_TIMEOUT) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const stats = parseMalPage(await res.text(), id);
+    return stats ? { ok: true, stats } : { ok: false, reason: "parse" };
+  } catch (e) {
+    log.debug(`page MyAnimeList ${id} :`, e);
+    return { ok: false, reason: "failed" };
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg: Message, sender, reply) => {
   // Seuls les content scripts de l'extension parlent au worker
   if (sender.id !== chrome.runtime.id) return false;
@@ -214,6 +234,10 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, reply) => {
   }
   if (msg?.type === MSG_FETCH) {
     void fetchFor(msg.url).then(reply);
+    return true;
+  }
+  if (msg?.type === MSG_MAL) {
+    void malStats(msg.id).then(reply);
     return true;
   }
   return false;

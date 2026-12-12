@@ -1,6 +1,7 @@
 import type { ModuleDef } from "../types";
 import { custom } from "./custom";
 import { header } from "./header";
+import { animeInfo } from "./animeinfo";
 import { navbar } from "./navbar";
 import { player } from "./player";
 import { versions } from "./versions";
@@ -14,7 +15,12 @@ export const voiranime: ModuleDef = {
   replaceSiteStyles: true,
   // …sauf les polices d'icônes du site (Font Awesome, Ionicons, ct-icon)
   keepStylesheets: ["/themes/madara/app/lib/fontawesome/", "/themes/madara/css/fonts/"],
-  cacheUse: "versions VF / VOSTFR existantes",
+  caches: [
+    { prefix: "version:", label: "Versions VF / VOSTFR existantes" },
+    { prefix: "anilist:", label: "Infos AniList (anime trouvé, proposé ou introuvable)" },
+    { prefix: "mal:", label: "Chiffres MyAnimeList" },
+    { prefix: "anime-choice:", label: "Réponses à « Est-ce … ? »" },
+  ],
   features: [
     {
       id: "theme",
@@ -27,6 +33,7 @@ export const voiranime: ModuleDef = {
     player,
     versions,
     navbar,
+    animeInfo,
     custom,
   ],
 };

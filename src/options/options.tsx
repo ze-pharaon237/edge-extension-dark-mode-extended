@@ -3,12 +3,21 @@
 import { Fragment, render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { MODULES, getModule } from "../modules";
-import type { ModuleDef, OptionDef, OptionValue, OptionValues } from "../modules/types";
-import { removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
+import type { CacheUse, FeatureAccess, ModuleDef, OptionCondition, OptionDef, OptionValue, OptionValues } from "../modules/types";
+import { onAccessChanged, removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
 import { cacheClear, cacheStats } from "../shared/cache";
 import { normalizeDomain } from "../shared/domains";
 import { LOG_LEVELS, type LogLevel } from "../shared/log";
-import { LIST_MAX_ITEMS, LIST_MAX_LENGTH, cleanList, updateSettings, type Settings } from "../shared/settings";
+import {
+  LIST_MAX_ITEMS,
+  LIST_MAX_LENGTH,
+  cleanList,
+  readOrder,
+  updateSettings,
+  writeOrder,
+  type OrderEntry,
+  type Settings,
+} from "../shared/settings";
 import { Header, Switch, useAccess, useSettings } from "../ui/components";
 
 const set = (change: (s: Settings) => void) => void updateSettings(change);
@@ -79,6 +88,45 @@ function DomainList(props: {
 }
 
 // --- Réglages d'une fonctionnalité ---
+
+/** Condition d'un réglage remplie (ou pas de condition). */
+function conditionMet(cond: OptionCondition | undefined, values: OptionValues): boolean {
+  return !cond || cond.values.includes(String(values[cond.option]));
+}
+
+/** Accès à un site tiers dont la fonctionnalité a besoin : état et bouton pour l'autoriser. */
+function FeatureAccessRow(props: { access: FeatureAccess; values: OptionValues; disabled: boolean }) {
+  const { access } = props;
+  const [granted, setGranted] = useState<boolean | null>(null);
+  const key = access.origins.join(",");
+  useEffect(() => {
+    const check = () => void chrome.permissions.contains({ origins: access.origins }).then(setGranted);
+    check();
+    onAccessChanged(check);
+  }, [key]);
+  if (props.disabled || !conditionMet(access.requires, props.values) || granted === null) return null;
+  return (
+    <div class="row">
+      <span class="grow">
+        Accès à {access.site}
+        <small class="block dim">{access.why}</small>
+      </span>
+      {granted ? (
+        <>
+          <span class="dim">accès autorisé</span>
+          <button type="button" onClick={() => void chrome.permissions.remove({ origins: access.origins })}>
+            Retirer
+          </button>
+        </>
+      ) : (
+        // permissions.request : directement depuis le clic
+        <button type="button" class="primary" onClick={() => void chrome.permissions.request({ origins: access.origins })}>
+          Autoriser {access.site}
+        </button>
+      )}
+    </div>
+  );
+}
 
 /** Liste ordonnée : flèches pour déplacer, retrait, ajout libre ou depuis les suggestions. */
 function ListOption(props: {
@@ -164,40 +212,117 @@ function ListOption(props: {
   );
 }
 
+/** Éléments fixes : une case pour chacun, flèches pour l'ordre d'affichage. */
+function OrderOption(props: {
+  option: Extract<OptionDef, { type: "order" }>;
+  value: OptionValue;
+  disabled: boolean;
+  onChange: (value: string[]) => void;
+}) {
+  const { option, disabled } = props;
+  const entries = readOrder(props.value);
+  const label = (id: string) => option.items.find((i) => i.id === id);
+  const change = (next: OrderEntry[]) => props.onChange(writeOrder(next));
+  const move = (from: number, to: number) => {
+    const next = [...entries];
+    next.splice(to, 0, ...next.splice(from, 1));
+    change(next);
+  };
+  return (
+    <div class="list-option">
+      <span>
+        {option.label}
+        {option.hint && <small class="block dim">{option.hint}</small>}
+      </span>
+      <ol class="list order-option">
+        {entries.map((e, i) => {
+          const item = label(e.id);
+          return (
+            <li class="row" key={e.id}>
+              <label class="grow order-item">
+                <input
+                  type="checkbox"
+                  checked={e.on}
+                  disabled={disabled}
+                  onChange={(ev) => change(entries.map((x) => (x.id === e.id ? { ...x, on: ev.currentTarget.checked } : x)))}
+                />
+                <span class={e.on ? "" : "dim"}>
+                  {item?.label ?? e.id}
+                  {item?.hint && <small class="block dim">{item.hint}</small>}
+                </span>
+              </label>
+              <button type="button" aria-label={`Monter ${item?.label ?? e.id}`} disabled={disabled || i === 0} onClick={() => move(i, i - 1)}>
+                ↑
+              </button>
+              <button
+                type="button"
+                aria-label={`Descendre ${item?.label ?? e.id}`}
+                disabled={disabled || i === entries.length - 1}
+                onClick={() => move(i, i + 1)}
+              >
+                ↓
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
 function FeatureOptions(props: {
   options: OptionDef[];
   values: OptionValues;
   disabled: boolean;
   onChange: (id: string, value: OptionValue) => void;
 }) {
-  const { values, disabled, onChange } = props;
+  const { values, onChange } = props;
   return (
     <div class="feature-options">
       {props.options.map((o) => {
+        // Réglage grisé quand la fonctionnalité est coupée ou que sa condition n'est pas remplie
+        const disabled = props.disabled || !conditionMet(o.requires, values);
+        const section = o.section && <h4 class="option-section">{o.section}</h4>;
         if (o.type === "list")
           return (
+            <Fragment key={o.id}>
+              {section}
             <ListOption
-              key={o.id}
               option={o}
               items={Array.isArray(values[o.id]) ? (values[o.id] as string[]) : []}
               disabled={disabled}
               onChange={(items) => onChange(o.id, items)}
             />
+            </Fragment>
+          );
+        if (o.type === "order")
+          return (
+            <Fragment key={o.id}>
+              {section}
+              <OrderOption option={o} value={values[o.id]!} disabled={disabled} onChange={(v) => onChange(o.id, v)} />
+            </Fragment>
           );
         if (o.type === "toggle")
           return (
-            <Switch
-              key={o.id}
-              label={o.label}
-              hint={o.hint}
-              checked={values[o.id] === true}
-              disabled={disabled}
-              onChange={(v) => onChange(o.id, v)}
-            />
+            <Fragment key={o.id}>
+              {section}
+              <Switch
+                label={o.label}
+                hint={o.hint}
+                checked={values[o.id] === true}
+                disabled={disabled}
+                onChange={(v) => onChange(o.id, v)}
+              />
+            </Fragment>
           );
         return (
-          <div class="row" key={o.id}>
-            <span class="grow">{o.label}</span>
+          <Fragment key={o.id}>
+            {section}
+          <div class="row">
+            <span class="grow">
+              {o.label}
+              {o.type === "choice" && o.hint && <small class="block dim">{o.hint}</small>}
+            </span>
             {o.type === "color" ? (
               <>
                 {values[o.id] !== o.default && (
@@ -229,6 +354,7 @@ function FeatureOptions(props: {
               </select>
             )}
           </div>
+          </Fragment>
         );
       })}
     </div>
@@ -288,35 +414,54 @@ function GeneralPage(props: { settings: Settings }) {
   );
 }
 
-/** Cache local, module par module : contenu, taille, bouton pour le vider. */
+/** Cache local, module par module et catégorie par catégorie : taille, boutons pour vider. */
 function CachePanel() {
   return (
     <>
       <p class="dim">Résultats de requêtes gardés en mémoire par les modules, purgés automatiquement.</p>
-      {MODULES.filter((m) => m.cacheUse).map((m) => (
+      {MODULES.filter((m) => m.caches?.length).map((m) => (
         <ModuleCache key={m.id} module={m} />
       ))}
     </>
   );
 }
 
+type Stats = { count: number; bytes: number };
+const statsText = (s: Stats | undefined) => (s ? `${s.count} entrée(s), ${(s.bytes / 1024).toFixed(1)} Ko` : "…");
+
 function ModuleCache(props: { module: ModuleDef }) {
   const { module } = props;
   const scope = `${module.id}:`;
-  const [stats, setStats] = useState<{ count: number; bytes: number } | null>(null);
-  const refresh = () => void cacheStats(scope).then(setStats);
+  const caches: CacheUse[] = module.caches ?? [];
+  const [stats, setStats] = useState<Record<string, Stats>>({});
+  const refresh = () =>
+    void Promise.all([cacheStats(scope), ...caches.map((c) => cacheStats(scope + c.prefix))]).then(([all, ...each]) =>
+      setStats(Object.fromEntries([["", all!], ...caches.map((c, i) => [c.prefix, each[i]!])])),
+    );
   useEffect(refresh, []);
+  const clear = (prefix: string) => void cacheClear(scope + prefix).then(refresh);
   return (
-    <div class="row">
-      <span class="grow">
-        Module {module.name} : {module.cacheUse}
-        <small class="block dim">
-          {stats ? `${stats.count} entrée(s), ${(stats.bytes / 1024).toFixed(1)} Ko` : "…"}
-        </small>
-      </span>
-      <button type="button" disabled={!stats?.count} onClick={() => void cacheClear(scope).then(refresh)}>
-        Vider le cache {module.name}
-      </button>
+    <div class="card">
+      <div class="row">
+        <h3 class="grow">
+          Module {module.name}
+          <small class="block dim">{statsText(stats[""])}</small>
+        </h3>
+        <button type="button" disabled={!stats[""]?.count} onClick={() => clear("")}>
+          Tout vider
+        </button>
+      </div>
+      {caches.map((c) => (
+        <div class="row" key={c.prefix}>
+          <span class="grow">
+            {c.label}
+            <small class="block dim">{statsText(stats[c.prefix])}</small>
+          </span>
+          <button type="button" disabled={!stats[c.prefix]?.count} onClick={() => clear(c.prefix)}>
+            Vider
+          </button>
+        </div>
+      ))}
     </div>
   );
 }
@@ -407,6 +552,13 @@ function ModulePage(props: { module: ModuleDef; settings: Settings }) {
                 onChange={(id, value) => set((s) => (s.modules[module.id]!.features[f.id]!.values[id] = value))}
               />
             ) : null}
+            {f.access && (
+              <FeatureAccessRow
+                access={f.access}
+                values={ms.features[f.id]!.values}
+                disabled={!ms.enabled || !ms.features[f.id]!.enabled}
+              />
+            )}
           </Fragment>
         ))}
       </div>
