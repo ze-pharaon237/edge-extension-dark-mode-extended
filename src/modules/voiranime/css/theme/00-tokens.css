@@ -1,0 +1,27 @@
+/* Couleurs et mesures du thème. Couleurs reprises de VoirAnime :
+   #7289da (accent : survols, onglets actifs), #111111 (en-tête, titres de blocs),
+   #252525 (surfaces), #940000 (étoiles des notes). */
+
+& {
+  --va-accent: #7289da;
+  --va-accent-soft: color-mix(in srgb, #7289da 18%, transparent);
+  --va-rating: #940000;
+
+  --va-bg: #0d0d0d;
+  --va-header: #111111;
+  --va-surface: #181818;
+  --va-surface-2: #252525;
+  --va-hover: #2c2c2c;
+  --va-border: #2a2a2a;
+
+  --va-text: #e4e4e4;
+  --va-text-dim: #a0a0a0;
+  --va-text-faint: #6f6f6f;
+
+  --va-radius: 6px;
+  --va-radius-lg: 10px;
+  --va-gap: 16px;
+  --va-container: 1320px;
+  --va-font: system-ui, "Segoe UI", Roboto, sans-serif;
+  --va-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+}

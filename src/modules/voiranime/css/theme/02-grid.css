@@ -1,0 +1,331 @@
+/* Grille : remplace le minimum de Bootstrap 4 dont la mise en page du site dépend.
+   Généré une fois (colonnes 1 à 12, paliers sm 576, md 768, lg 992, xl 1200). */
+
+.container,
+.container-fluid {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--va-gap);
+}
+
+.container {
+  max-width: var(--va-container);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: calc(var(--va-gap) / -2);
+}
+
+.row > * {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding-inline: calc(var(--va-gap) / 2);
+}
+
+.col {
+  flex: 1 0 0%;
+}
+
+.col-1 {
+  flex: 0 0 8.3333%;
+  max-width: 8.3333%;
+}
+.col-2 {
+  flex: 0 0 16.6667%;
+  max-width: 16.6667%;
+}
+.col-3 {
+  flex: 0 0 25.0%;
+  max-width: 25.0%;
+}
+.col-4 {
+  flex: 0 0 33.3333%;
+  max-width: 33.3333%;
+}
+.col-5 {
+  flex: 0 0 41.6667%;
+  max-width: 41.6667%;
+}
+.col-6 {
+  flex: 0 0 50.0%;
+  max-width: 50.0%;
+}
+.col-7 {
+  flex: 0 0 58.3333%;
+  max-width: 58.3333%;
+}
+.col-8 {
+  flex: 0 0 66.6667%;
+  max-width: 66.6667%;
+}
+.col-9 {
+  flex: 0 0 75.0%;
+  max-width: 75.0%;
+}
+.col-10 {
+  flex: 0 0 83.3333%;
+  max-width: 83.3333%;
+}
+.col-11 {
+  flex: 0 0 91.6667%;
+  max-width: 91.6667%;
+}
+.col-12 {
+  flex: 0 0 100.0%;
+  max-width: 100.0%;
+}
+.col-xs-1 {
+  flex: 0 0 8.3333%;
+  max-width: 8.3333%;
+}
+.col-xs-2 {
+  flex: 0 0 16.6667%;
+  max-width: 16.6667%;
+}
+.col-xs-3 {
+  flex: 0 0 25.0%;
+  max-width: 25.0%;
+}
+.col-xs-4 {
+  flex: 0 0 33.3333%;
+  max-width: 33.3333%;
+}
+.col-xs-5 {
+  flex: 0 0 41.6667%;
+  max-width: 41.6667%;
+}
+.col-xs-6 {
+  flex: 0 0 50.0%;
+  max-width: 50.0%;
+}
+.col-xs-7 {
+  flex: 0 0 58.3333%;
+  max-width: 58.3333%;
+}
+.col-xs-8 {
+  flex: 0 0 66.6667%;
+  max-width: 66.6667%;
+}
+.col-xs-9 {
+  flex: 0 0 75.0%;
+  max-width: 75.0%;
+}
+.col-xs-10 {
+  flex: 0 0 83.3333%;
+  max-width: 83.3333%;
+}
+.col-xs-11 {
+  flex: 0 0 91.6667%;
+  max-width: 91.6667%;
+}
+.col-xs-12 {
+  flex: 0 0 100.0%;
+  max-width: 100.0%;
+}
+
+@media (min-width: 576px) {
+  .col-sm-1 {
+    flex: 0 0 8.3333%;
+    max-width: 8.3333%;
+  }
+  .col-sm-2 {
+    flex: 0 0 16.6667%;
+    max-width: 16.6667%;
+  }
+  .col-sm-3 {
+    flex: 0 0 25.0%;
+    max-width: 25.0%;
+  }
+  .col-sm-4 {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;
+  }
+  .col-sm-5 {
+    flex: 0 0 41.6667%;
+    max-width: 41.6667%;
+  }
+  .col-sm-6 {
+    flex: 0 0 50.0%;
+    max-width: 50.0%;
+  }
+  .col-sm-7 {
+    flex: 0 0 58.3333%;
+    max-width: 58.3333%;
+  }
+  .col-sm-8 {
+    flex: 0 0 66.6667%;
+    max-width: 66.6667%;
+  }
+  .col-sm-9 {
+    flex: 0 0 75.0%;
+    max-width: 75.0%;
+  }
+  .col-sm-10 {
+    flex: 0 0 83.3333%;
+    max-width: 83.3333%;
+  }
+  .col-sm-11 {
+    flex: 0 0 91.6667%;
+    max-width: 91.6667%;
+  }
+  .col-sm-12 {
+    flex: 0 0 100.0%;
+    max-width: 100.0%;
+  }
+}
+
+@media (min-width: 768px) {
+  .col-md-1 {
+    flex: 0 0 8.3333%;
+    max-width: 8.3333%;
+  }
+  .col-md-2 {
+    flex: 0 0 16.6667%;
+    max-width: 16.6667%;
+  }
+  .col-md-3 {
+    flex: 0 0 25.0%;
+    max-width: 25.0%;
+  }
+  .col-md-4 {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;
+  }
+  .col-md-5 {
+    flex: 0 0 41.6667%;
+    max-width: 41.6667%;
+  }
+  .col-md-6 {
+    flex: 0 0 50.0%;
+    max-width: 50.0%;
+  }
+  .col-md-7 {
+    flex: 0 0 58.3333%;
+    max-width: 58.3333%;
+  }
+  .col-md-8 {
+    flex: 0 0 66.6667%;
+    max-width: 66.6667%;
+  }
+  .col-md-9 {
+    flex: 0 0 75.0%;
+    max-width: 75.0%;
+  }
+  .col-md-10 {
+    flex: 0 0 83.3333%;
+    max-width: 83.3333%;
+  }
+  .col-md-11 {
+    flex: 0 0 91.6667%;
+    max-width: 91.6667%;
+  }
+  .col-md-12 {
+    flex: 0 0 100.0%;
+    max-width: 100.0%;
+  }
+}
+
+@media (min-width: 992px) {
+  .col-lg-1 {
+    flex: 0 0 8.3333%;
+    max-width: 8.3333%;
+  }
+  .col-lg-2 {
+    flex: 0 0 16.6667%;
+    max-width: 16.6667%;
+  }
+  .col-lg-3 {
+    flex: 0 0 25.0%;
+    max-width: 25.0%;
+  }
+  .col-lg-4 {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;
+  }
+  .col-lg-5 {
+    flex: 0 0 41.6667%;
+    max-width: 41.6667%;
+  }
+  .col-lg-6 {
+    flex: 0 0 50.0%;
+    max-width: 50.0%;
+  }
+  .col-lg-7 {
+    flex: 0 0 58.3333%;
+    max-width: 58.3333%;
+  }
+  .col-lg-8 {
+    flex: 0 0 66.6667%;
+    max-width: 66.6667%;
+  }
+  .col-lg-9 {
+    flex: 0 0 75.0%;
+    max-width: 75.0%;
+  }
+  .col-lg-10 {
+    flex: 0 0 83.3333%;
+    max-width: 83.3333%;
+  }
+  .col-lg-11 {
+    flex: 0 0 91.6667%;
+    max-width: 91.6667%;
+  }
+  .col-lg-12 {
+    flex: 0 0 100.0%;
+    max-width: 100.0%;
+  }
+}
+
+@media (min-width: 1200px) {
+  .col-xl-1 {
+    flex: 0 0 8.3333%;
+    max-width: 8.3333%;
+  }
+  .col-xl-2 {
+    flex: 0 0 16.6667%;
+    max-width: 16.6667%;
+  }
+  .col-xl-3 {
+    flex: 0 0 25.0%;
+    max-width: 25.0%;
+  }
+  .col-xl-4 {
+    flex: 0 0 33.3333%;
+    max-width: 33.3333%;
+  }
+  .col-xl-5 {
+    flex: 0 0 41.6667%;
+    max-width: 41.6667%;
+  }
+  .col-xl-6 {
+    flex: 0 0 50.0%;
+    max-width: 50.0%;
+  }
+  .col-xl-7 {
+    flex: 0 0 58.3333%;
+    max-width: 58.3333%;
+  }
+  .col-xl-8 {
+    flex: 0 0 66.6667%;
+    max-width: 66.6667%;
+  }
+  .col-xl-9 {
+    flex: 0 0 75.0%;
+    max-width: 75.0%;
+  }
+  .col-xl-10 {
+    flex: 0 0 83.3333%;
+    max-width: 83.3333%;
+  }
+  .col-xl-11 {
+    flex: 0 0 91.6667%;
+    max-width: 91.6667%;
+  }
+  .col-xl-12 {
+    flex: 0 0 100.0%;
+    max-width: 100.0%;
+  }
+}

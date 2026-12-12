@@ -7,11 +7,13 @@ export const voiranime: ModuleDef = {
   defaultDomains: ["voiranime.cx"],
   // Tout est réécrit : aucun style d'origine n'est conservé
   replaceSiteStyles: true,
+  // …sauf les polices d'icônes du site (Font Awesome, Ionicons, ct-icon)
+  keepStylesheets: ["/themes/madara/app/lib/fontawesome/", "/themes/madara/css/fonts/"],
   features: [
     {
       id: "theme",
       name: "Thème sombre",
-      description: "Style de test (0.1.x) : fond sombre, pour valider le chargement sans flash.",
+      description: "Thème sombre complet du site, réécrit de zéro (couleurs de VoirAnime).",
       css: true,
       defaultEnabled: true,
     },

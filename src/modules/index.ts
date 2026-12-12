@@ -22,6 +22,9 @@ export function findModuleForHost(
   return null;
 }
 
+/** Fragments d'adresse des feuilles de site conservées, tous modules confondus. */
+export const KEPT_STYLESHEETS: string[] = MODULES.flatMap((m) => m.keepStylesheets ?? []);
+
 /** Chemin (dans le build) du CSS d'une fonctionnalité. */
 export function featureCssFile(moduleId: string, featureId: string): string {
   return `modules/${moduleId}/${featureId}.css`;

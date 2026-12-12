@@ -5,6 +5,8 @@
 //   - replace.js, enregistré au début du chargement quand le remplacement est actif ;
 //   - le script commun, pour activer ou rétablir en direct.
 // L'état est partagé par window (même monde isolé pour tous les scripts de l'extension).
+// Les feuilles conservées par un module (polices d'icônes…) ne sont pas touchées.
+import { KEPT_STYLESHEETS } from "../modules";
 
 declare global {
   interface Window {
@@ -17,7 +19,11 @@ const MEDIA = "data-dme-media"; // media d'origine d'un <style> coupé
 
 function isSiteStyle(node: Node): node is HTMLStyleElement | HTMLLinkElement {
   if (node instanceof HTMLStyleElement) return !node.hasAttribute("data-dme");
-  return node instanceof HTMLLinkElement && node.relList.contains("stylesheet");
+  return (
+    node instanceof HTMLLinkElement &&
+    node.relList.contains("stylesheet") &&
+    !KEPT_STYLESHEETS.some((part) => node.href.includes(part))
+  );
 }
 
 // <link> : `disabled` est un attribut, il tient. <style> : sa feuille peut ne pas encore

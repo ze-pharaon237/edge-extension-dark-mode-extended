@@ -1,0 +1,139 @@
+/* Base : les styles du site sont coupés, on repart d'une page nue. */
+
+& {
+  color-scheme: dark;
+  background: var(--va-bg);
+  color: var(--va-text);
+  font: 15px/1.5 var(--va-font);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s;
+
+  &:hover {
+    color: var(--va-accent);
+  }
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border: 0;
+  vertical-align: middle;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0 0 0.5em;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="password"],
+select,
+textarea {
+  background: var(--va-surface-2);
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-radius);
+  padding: 8px 12px;
+  outline: none;
+
+  &:focus {
+    border-color: var(--va-accent);
+  }
+}
+
+::selection {
+  background: var(--va-accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--va-accent);
+  outline-offset: 2px;
+}
+
+/* Défilement */
+& {
+  scrollbar-color: var(--va-surface-2) var(--va-bg);
+}
+
+/* Éléments que le site masque normalement par son CSS */
+.hidden,
+.hiddend,
+.d-none,
+.screen-reader-text,
+.sr-only,
+#pageloader,
+.clone-header {
+  display: none;
+}
+
+.screen-reader-text:focus {
+  display: block;
+}
+
+/* Icônes (polices du site conservées) : alignement */
+i.icon,
+i[class^="ion-"],
+i[class*=" ion-"],
+i.fa,
+i.fas,
+i.far,
+i.fab {
+  line-height: 1;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none;
+    animation: none;
+  }
+}

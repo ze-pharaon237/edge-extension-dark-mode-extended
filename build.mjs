@@ -67,17 +67,31 @@ async function writeScoped(from, to, off) {
   await writeFile(out, scopeCss(await readFile(from, "utf8"), off));
 }
 
-// CSS des modules : src/modules/<module>/css/<fonctionnalité>.css -> modules/<module>/<fonctionnalité>.css
+// CSS des modules -> modules/<module>/<fonctionnalité>.css, à partir de
+//   src/modules/<module>/css/<fonctionnalité>.css, ou
+//   src/modules/<module>/css/<fonctionnalité>/*.css (assemblés dans l'ordre des noms).
 async function buildModuleCss() {
   let count = 0;
   const modulesDir = path.join(src, "modules");
   for (const moduleId of await readdir(modulesDir)) {
     const cssDir = path.join(modulesDir, moduleId, "css");
     if (!(await stat(cssDir).catch(() => null))?.isDirectory()) continue;
-    for (const file of await readdir(cssDir)) {
-      if (!file.endsWith(".css")) continue;
-      const off = ["data-dme-off", `data-dme-off-${moduleId}`, `data-dme-off-${moduleId}-${file.slice(0, -4)}`];
-      await writeScoped(path.join(cssDir, file), `modules/${moduleId}/${file}`, off);
+    for (const entry of await readdir(cssDir, { withFileTypes: true })) {
+      const featureId = entry.isDirectory() ? entry.name : entry.name.replace(/\.css$/, "");
+      if (!entry.isDirectory() && !entry.name.endsWith(".css")) continue;
+      let css;
+      if (entry.isDirectory()) {
+        const dir = path.join(cssDir, entry.name);
+        const files = (await readdir(dir)).filter((f) => f.endsWith(".css")).sort();
+        const parts = await Promise.all(files.map(async (f) => `/* --- ${f} --- */\n${await readFile(path.join(dir, f), "utf8")}`));
+        css = parts.join("\n");
+      } else {
+        css = await readFile(path.join(cssDir, entry.name), "utf8");
+      }
+      const off = ["data-dme-off", `data-dme-off-${moduleId}`, `data-dme-off-${moduleId}-${featureId}`];
+      const out = path.join(outDir, "modules", moduleId, `${featureId}.css`);
+      await mkdir(path.dirname(out), { recursive: true });
+      await writeFile(out, scopeCss(css, off));
       count++;
     }
   }

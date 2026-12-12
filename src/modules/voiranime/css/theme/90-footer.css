@@ -1,0 +1,25 @@
+/* Pied de page */
+
+.site-footer {
+  margin-top: 48px;
+  padding: 24px 0;
+  background: var(--va-header);
+  border-top: 1px solid var(--va-border);
+  color: var(--va-text-faint);
+  font-size: 13px;
+
+  .nav-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-bottom: 8px;
+
+    a {
+      color: var(--va-text-dim);
+    }
+  }
+
+  .copyright p {
+    margin: 0;
+  }
+}

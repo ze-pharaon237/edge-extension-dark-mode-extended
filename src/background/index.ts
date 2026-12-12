@@ -89,6 +89,15 @@ async function syncNetworkRules(settings: Settings): Promise<void> {
       const ms = settings.modules[m.id];
       const domains = await granted(ms?.domains ?? []);
       if (!m.replaceSiteStyles || !ms?.enabled || !domains.length) continue;
+      // Feuilles conservées (polices d'icônes…) : autorisées, priorité plus haute
+      for (const part of m.keepStylesheets ?? []) {
+        rules.push({
+          id: rules.length + 1,
+          priority: 2,
+          action: { type: dnr.RuleActionType.ALLOW },
+          condition: { resourceTypes: [dnr.ResourceType.STYLESHEET], urlFilter: part, initiatorDomains: domains },
+        });
+      }
       rules.push({
         id: rules.length + 1,
         priority: 1,

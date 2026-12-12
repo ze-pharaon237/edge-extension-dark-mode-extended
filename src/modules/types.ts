@@ -22,5 +22,10 @@ export interface ModuleDef {
    * !important.
    */
   replaceSiteStyles: boolean;
+  /**
+   * Feuilles du site conservées malgré le remplacement (ex. polices d'icônes) : fragments
+   * d'adresse, cherchés tels quels dans l'URL de la feuille.
+   */
+  keepStylesheets?: string[];
   features: FeatureDef[];
 }
