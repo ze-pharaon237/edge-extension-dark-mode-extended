@@ -36,6 +36,8 @@ export const voiranime: ModuleDef = {
       description: "Thème sombre complet du site, réécrit de zéro (couleurs de VoirAnime).",
       css: true,
       defaultEnabled: true,
+      // Couper le module suffit : pas d'interrupteur à part
+      required: true,
     },
     header,
     player,

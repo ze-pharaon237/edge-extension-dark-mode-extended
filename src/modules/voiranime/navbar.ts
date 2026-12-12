@@ -13,7 +13,7 @@ export const NAVBAR_ATTR = {
 export const navbar: FeatureDef = {
   id: "navbar",
   name: "Barre de navigation d'épisode",
-  description: "Position, disposition et taille de la barre Prev / lecteur / épisode / Next (avec le thème sombre).",
+  description: "Position, disposition et taille de la barre Prev / lecteur / épisode / Next .",
   css: true,
   defaultEnabled: true,
   options: [

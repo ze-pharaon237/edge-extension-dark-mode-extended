@@ -5,7 +5,7 @@
 //   - « caché en descendant » : attribut data-dme-va-header-hidden sur <html> selon le
 //     sens du défilement, et hauteur de l'en-tête dans --va-header-h pour le CSS.
 import type { FeatureScript, OptionValues } from "../../types";
-import { whenReady } from "./dom";
+import { clickWithoutFollowing, whenReady } from "./dom";
 
 const root = document.documentElement;
 const HIDDEN_ATTR = "data-dme-va-header-hidden";
@@ -53,13 +53,15 @@ function onClick(e: MouseEvent): void {
     return;
   }
   // Clic ailleurs que dans la barre ou les résultats du plugin : on referme
-  if (isSearchOpen() && target && !target.closest(".main-navigation_wrap, .asp_w.asp_r")) loupeButton()?.click();
+  const loupe = loupeButton();
+  if (loupe && isSearchOpen() && target && !target.closest(".main-navigation_wrap, .asp_w.asp_r")) clickWithoutFollowing(loupe);
 }
 
 function onKey(e: KeyboardEvent): void {
-  if (e.key !== "Escape" || !isSearchOpen()) return;
-  loupeButton()?.click();
-  loupeButton()?.focus();
+  const loupe = loupeButton();
+  if (e.key !== "Escape" || !loupe || !isSearchOpen()) return;
+  clickWithoutFollowing(loupe);
+  loupe.focus();
 }
 
 function watchHeight(): void {

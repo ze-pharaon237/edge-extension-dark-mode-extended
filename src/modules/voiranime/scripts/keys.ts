@@ -8,6 +8,7 @@
 import { createLogger } from "../../../shared/log";
 import { isTyping, keyCombo } from "../../../shared/keys";
 import type { FeatureScript, OptionValues } from "../../types";
+import { clickWithoutFollowing } from "./dom";
 
 const log = createLogger("voiranime");
 const SITE_ARROWS = new Set(["ArrowLeft", "ArrowRight"]);
@@ -31,7 +32,7 @@ function focusSearch(): boolean {
   }
   const loupe = document.querySelector<HTMLElement>(".open-search-main-menu");
   if (!loupe) return false;
-  loupe.click();
+  clickWithoutFollowing(loupe);
   // Le site affiche la boîte pendant ce clic ; le champ est visible juste après
   setTimeout(() => searchField()?.focus());
   return true;

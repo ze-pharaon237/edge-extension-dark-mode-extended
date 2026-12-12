@@ -70,6 +70,8 @@ export interface FeatureDef {
   /** La fonctionnalité a un CSS : src/modules/<module>/css/<id>.css */
   css: boolean;
   defaultEnabled: boolean;
+  /** Toujours active avec le module (le thème) : pas d'interrupteur, ni dans la popup ni dans les options. */
+  required?: boolean;
   /** Réglages de la fonctionnalité (valeurs validées au chargement, défaut sinon). */
   options?: OptionDef[];
   /**

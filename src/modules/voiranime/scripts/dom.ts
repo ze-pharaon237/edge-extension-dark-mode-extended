@@ -45,6 +45,16 @@ export class Mover {
   }
 }
 
+/**
+ * Clic sur un élément du site sans suivre son lien : la loupe est un
+ * <a href="javascript:;">, que la CSP des content scripts refuse d'exécuter (erreur en
+ * console). Les gestionnaires du site reçoivent le clic comme d'habitude.
+ */
+export function clickWithoutFollowing(target: HTMLElement): void {
+  target.addEventListener("click", (e) => e.preventDefault(), { once: true });
+  target.click();
+}
+
 /** Élément avec sa classe et, au besoin, son texte. */
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);

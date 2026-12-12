@@ -514,16 +514,6 @@ function GeneralPage(props: { settings: Settings }) {
     <>
       <h2>Général</h2>
       <Switch label="Extension active" checked={settings.enabled} onChange={(v) => set((s) => (s.enabled = v))} />
-      <label class="row">
-        <span class="grow">Niveau de log (console)</span>
-        <select value={settings.logLevel} onChange={(e) => set((s) => (s.logLevel = e.currentTarget.value as LogLevel))}>
-          {LOG_LEVELS.map((l) => (
-            <option key={l} value={l}>
-              {l}
-            </option>
-          ))}
-        </select>
-      </label>
 
       <h2>Mode sombre générique</h2>
       <p class="dim">
@@ -669,7 +659,7 @@ function ModulePage(props: { module: ModuleDef; settings: Settings }) {
       </div>
       <div class="card">
         <h3>Fonctionnalités</h3>
-        {module.features.map((f) => (
+        {module.features.filter((f) => !f.required).map((f) => (
           <Fragment key={f.id}>
             <Switch
               label={f.name}
@@ -886,8 +876,27 @@ function LogPage(props: { settings: Settings }) {
       <h2>Log</h2>
       <p class="dim">
         Dernières lignes ({sorted.length}), de tous les onglets et de l'extension, gardées jusqu'à la fermeture du navigateur.
-        Niveau actuel : <strong>{props.settings.logLevel}</strong> (<a href="#general">Général</a>).
       </p>
+      <label class="row">
+        <span class="grow">
+          Niveau de log
+          <small class="block dim">Lignes gardées ici et écrites dans la console : ce niveau et les plus graves.</small>
+        </span>
+        <select
+          value={props.settings.logLevel}
+          onChange={(e) => {
+            // Valeur lue tout de suite : l'élément de l'événement n'est plus là après l'attente
+            const level = e.currentTarget.value as LogLevel;
+            set((s) => (s.logLevel = level));
+          }}
+        >
+          {LOG_LEVELS.map((l) => (
+            <option key={l} value={l}>
+              {l}
+            </option>
+          ))}
+        </select>
+      </label>
       <div class="row">
         <button disabled={!sorted.length} onClick={copy}>
           {copied ? "Copié" : "Copier"}

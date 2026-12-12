@@ -96,7 +96,7 @@ function ModuleSite(props: { settings: Settings; module: ModuleDef; domain: stri
         disabled={!settings.enabled}
         onChange={(v) => set((s) => (s.modules[module.id]!.enabled = v))}
       />
-      {module.features.map((f) => (
+      {module.features.filter((f) => !f.required).map((f) => (
         <Switch
           key={f.id}
           label={f.name}

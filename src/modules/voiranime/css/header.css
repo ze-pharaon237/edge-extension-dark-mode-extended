@@ -7,7 +7,7 @@
      quand la largeur du contenu est limitée et que l'en-tête s'adapte. --- */
 
   &[data-dme-va-header-search="loupe"],
-  &[data-dme-va-maxwidth][data-dme-va-header-narrow="adapt"] {
+  &[data-dme-va-maxwidth]:not([data-dme-va-header-narrow="full"]) {
     .search-navigation {
       display: block;
       margin-left: auto;
@@ -35,17 +35,15 @@
     }
   }
 
-  /* --- Largeur du contenu limitée (Personnalisation, attribut data-dme-va-maxwidth).
-     « Menu qui rétrécit » : rien ici, le script du thème ajuste le menu dans tous les
-     cas (scripts/header.ts). --- */
+  /* --- Largeur du contenu limitée (Personnalisation, attribut data-dme-va-maxwidth) --- */
 
   /* En-tête en pleine largeur : ses barres ignorent la largeur maximale */
   &[data-dme-va-maxwidth][data-dme-va-header-narrow="full"] .site-header .container {
     max-width: none;
   }
 
-  /* Contenu qui s'adapte : logo plus petit (la recherche passe derrière la loupe, plus haut) */
-  &[data-dme-va-maxwidth][data-dme-va-header-narrow="adapt"] .wrap_branding .logo img {
+  /* Contenu qui s'adapte (défaut) : logo plus petit (la recherche passe derrière la loupe, plus haut) */
+  &[data-dme-va-maxwidth]:not([data-dme-va-header-narrow="full"]) .wrap_branding .logo img {
     height: calc(var(--va-nav-h) * 0.32);
   }
 

@@ -14,7 +14,7 @@ export const HEADER_ATTR = {
 export const header: FeatureDef = {
   id: "header",
   name: "En-tête",
-  description: "Recherche, barre des genres, comportement au défilement (avec le thème sombre).",
+  description: "Recherche, barre des genres, comportement au défilement.",
   css: true,
   defaultEnabled: true,
   options: [
@@ -54,12 +54,11 @@ export const header: FeatureDef = {
       id: "narrow",
       type: "choice",
       label: "Largeur du contenu limitée",
-      hint: "Quand Personnalisation → Largeur maximale est à 1800 ou 1400 px. Dans tous les cas, le menu rétrécit s'il manque de place.",
-      default: "shrink",
+      hint: "Quand Personnalisation → Largeur maximale est à 1800 ou 1400 px.",
+      default: "adapt",
       choices: [
-        { value: "shrink", label: "Menu qui rétrécit" },
-        { value: "full", label: "En-tête en pleine largeur" },
         { value: "adapt", label: "Contenu qui s'adapte : logo plus petit, recherche derrière la loupe" },
+        { value: "full", label: "En-tête en pleine largeur" },
       ],
     },
   ],
@@ -69,7 +68,7 @@ export const header: FeatureDef = {
     if (v.searchLang === "vf" || v.searchLang === "vostfr") attrs[HEADER_ATTR.lang] = v.searchLang;
     if (v.genres === false) attrs[HEADER_ATTR.genres] = "hidden";
     if (v.scroll === "hide") attrs[HEADER_ATTR.scroll] = "hide";
-    if (v.narrow === "full" || v.narrow === "adapt") attrs[HEADER_ATTR.narrow] = v.narrow;
+    if (v.narrow === "full") attrs[HEADER_ATTR.narrow] = "full";
     return attrs;
   },
 };

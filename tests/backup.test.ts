@@ -19,6 +19,11 @@ describe("réglages validés (stockage ou fichier importé)", () => {
     expect(s.modules.voiranime!.enabled).toBe(true);
   });
 
+  it("thème toujours actif avec le module, même coupé dans les réglages enregistrés", () => {
+    const s = withDefaults({ modules: { voiranime: { features: { theme: { enabled: false } } } } });
+    expect(s.modules.voiranime!.features.theme!.enabled).toBe(true);
+  });
+
   it("domaines normalisés, invalides et doublons retirés", () => {
     const s = withDefaults({ filters: { include: ["https://www.Exemple.fr/x", "exemple.fr", 3, "pas un domaine"] }, modules: { voiranime: { domains: ["voiranime.cx", "localhost"] } } });
     expect(s.filters.include).toEqual(["exemple.fr"]);

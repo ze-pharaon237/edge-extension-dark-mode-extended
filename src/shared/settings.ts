@@ -112,7 +112,7 @@ export function cleanList(items: unknown[]): string[] {
 function featureSettings(f: FeatureDef, saved: Partial<FeatureSettings> | undefined): FeatureSettings {
   const values = (saved?.values && typeof saved.values === "object" ? saved.values : {}) as Record<string, unknown>;
   return {
-    enabled: typeof saved?.enabled === "boolean" ? saved.enabled : f.defaultEnabled,
+    enabled: f.required || (typeof saved?.enabled === "boolean" ? saved.enabled : f.defaultEnabled),
     values: Object.fromEntries((f.options ?? []).map((o) => [o.id, optionValue(o, values[o.id])])),
   };
 }
