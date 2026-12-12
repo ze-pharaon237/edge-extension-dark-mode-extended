@@ -265,24 +265,44 @@
     }
   }
 
+  /* Loupe du plugin : bouton rond centré dans la boîte. Flex et non grille : le plugin
+     y met aussi un bouton texte vide, qui ajouterait une ligne et décalerait l'icône. */
   .promagnifier {
-    display: grid;
-    place-items: center;
-    width: calc(32 * var(--va-u));
-    height: calc(32 * var(--va-u));
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: calc(40 * var(--va-u));
+    height: calc(40 * var(--va-u));
     padding: 0;
-    background: none;
+    background: var(--va-surface-2);
     border: 0;
     border-radius: 50%;
     color: var(--va-text-dim);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
 
     &:hover {
-      color: var(--va-accent);
+      background: var(--va-accent);
+      color: var(--va-on-accent);
+    }
+
+    .innericon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .asp_text_button:empty {
+      display: none;
     }
 
     svg {
-      width: calc(16 * var(--va-u));
-      height: calc(16 * var(--va-u));
+      display: block;
+      width: calc(20 * var(--va-u));
+      height: calc(20 * var(--va-u));
       fill: currentColor;
     }
   }

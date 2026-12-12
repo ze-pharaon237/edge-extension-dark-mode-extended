@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { custom, textOnAccent } from "../src/modules/voiranime/custom";
+import { header } from "../src/modules/voiranime/header";
 import { withDefaults } from "../src/shared/settings";
 
 const featureOf = (raw: unknown) => withDefaults({ modules: { voiranime: { features: { custom: raw } } } }).modules.voiranime!.features.custom!;
@@ -54,4 +55,21 @@ describe("texte sur l'accent", () => {
     expect(textOnAccent("#ffffff")).toBe("#111");
     expect(textOnAccent("#7cf0a0")).toBe("#111");
   });
+});
+
+describe("attributs de l'en-tête", () => {
+  const attrs = (values: Record<string, unknown>) =>
+    header.htmlAttrs!(
+      withDefaults({ modules: { voiranime: { features: { header: { values } } } } }).modules.voiranime!.features.header!.values,
+    );
+
+  it("réglages par défaut : aucun attribut", () => expect(attrs({})).toEqual({}));
+
+  it("loupe, VF seule, genres masqués, caché au défilement", () =>
+    expect(attrs({ search: "loupe", searchLang: "vf", genres: false, scroll: "hide" })).toEqual({
+      "data-dme-va-header-search": "loupe",
+      "data-dme-va-header-lang": "vf",
+      "data-dme-va-header-genres": "hidden",
+      "data-dme-va-header-scroll": "hide",
+    }));
 });

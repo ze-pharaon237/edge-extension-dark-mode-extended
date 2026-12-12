@@ -1,0 +1,78 @@
+/* Fonctionnalité En-tête : variantes de l'en-tête du thème (css/theme/10-header.css),
+   d'après les attributs posés sur <html> (voir header.ts). Sans effet si le thème est
+   coupé. */
+
+&:not([data-dme-off-voiranime-theme]) {
+  /* --- Recherche derrière une loupe : le bouton du site, aussi sur écran large --- */
+
+  &[data-dme-va-header-search="loupe"] {
+    .search-navigation {
+      display: block;
+      margin-left: auto;
+    }
+
+    .dme-va-search {
+      display: none;
+      position: absolute;
+      inset: calc(100% + 6 * var(--va-u)) 0 auto auto;
+      width: min(calc(560 * var(--va-u)), 100%);
+      padding: calc(12 * var(--va-u));
+      background: var(--va-surface);
+      border: 1px solid var(--va-border);
+      border-radius: var(--va-radius-lg);
+      box-shadow: var(--va-shadow);
+    }
+
+    .main-navigation_wrap:has(.search-open) .dme-va-search {
+      display: flex;
+    }
+  }
+
+  /* --- Une seule langue de recherche : sélecteur masqué --- */
+
+  &[data-dme-va-header-lang] .dme-va-lang {
+    display: none;
+  }
+
+  &[data-dme-va-header-lang="vf"] .dme-va-search .asp_w_container {
+    &:has(input.orig[placeholder*="VOSTFR"]) {
+      display: none;
+    }
+    &:not(:has(input.orig[placeholder*="VOSTFR"])) {
+      display: block;
+    }
+  }
+
+  &[data-dme-va-header-lang="vostfr"] .dme-va-search .asp_w_container {
+    &:has(input.orig[placeholder*="VOSTFR"]) {
+      display: block;
+    }
+    &:not(:has(input.orig[placeholder*="VOSTFR"])) {
+      display: none;
+    }
+  }
+
+  /* --- Barre des genres masquée --- */
+
+  &[data-dme-va-header-genres="hidden"] .c-sub-header-nav {
+    display: none;
+  }
+
+  /* --- Caché en descendant (attribut posé par le script), sauf si on s'en sert :
+     survol, saisie, recherche ou menu mobile ouverts. L'en-tête est collant : un
+     décalage négatif de sa hauteur le sort de l'écran sans transform (qui casserait
+     le position: fixed du menu mobile). --- */
+
+  &[data-dme-va-header-scroll="hide"] .site-header {
+    transition: top 0.25s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &[data-dme-va-header-scroll="hide"][data-dme-va-header-hidden]
+    .site-header:not(:hover, :focus-within, :has(.search-open, .mobile-menu.active)) {
+    top: calc(-1 * var(--va-header-h, 100vh));
+  }
+}

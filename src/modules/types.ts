@@ -25,15 +25,21 @@ export interface FeatureDef {
    * active (mises à jour en direct, retirées à l'arrêt).
    */
   cssVars?: (values: OptionValues) => Record<string, string>;
+  /**
+   * Attributs posés sur <html> tant que la fonctionnalité est active (lus par son CSS),
+   * mis à jour en direct, retirés à l'arrêt.
+   */
+  htmlAttrs?: (values: OptionValues) => Record<string, string>;
 }
 
 /**
  * Comportement en page d'une fonctionnalité (DOM, événements), en plus de son CSS.
- * Démarré et arrêté en direct par le script commun : start() et stop() doivent pouvoir
- * être appelés plusieurs fois et stop() doit tout remettre en état.
+ * Démarré et arrêté en direct par le script commun : start() est rappelé à chaque
+ * changement des réglages (avec les valeurs de la fonctionnalité), stop() peut être
+ * appelé plusieurs fois et doit tout remettre en état.
  */
 export interface FeatureScript {
-  start(): void;
+  start(values: OptionValues): void;
   stop(): void;
 }
 

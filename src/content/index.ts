@@ -6,9 +6,11 @@
 //   data-dme-off-<module>-<fonction>  fonctionnalité coupée
 // Il active ou rétablit aussi, en direct, les styles d'origine du site, démarre ou
 // arrête les scripts des fonctionnalités (modules/scripts.ts) et pose leurs variables CSS
-// (FeatureDef.cssVars) en style en ligne sur <html>.
+// (FeatureDef.cssVars) en style en ligne sur <html>, ainsi que leurs attributs
+// (FeatureDef.htmlAttrs).
 import { FEATURE_SCRIPTS } from "../modules/scripts";
 import { createLogger, setLogLevel } from "../shared/log";
+import type { OptionValues } from "../modules/types";
 import { MSG_SYNC } from "../shared/messages";
 import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
 import { siteState } from "../shared/sites";
@@ -49,11 +51,21 @@ function applyCssVars(vars: Record<string, string>): void {
   appliedVars = Object.keys(vars);
 }
 
-/** Démarre les scripts des fonctionnalités actives du module, arrête les autres. */
-function applyFeatureScripts(moduleId: string | null, active: (featureId: string) => boolean): void {
+let appliedAttrs: string[] = [];
+
+/** Pose les attributs voulus sur <html> et retire ceux qui ne le sont plus. */
+function applyHtmlAttrs(attrs: Record<string, string>): void {
+  for (const name of appliedAttrs) if (!(name in attrs)) root.removeAttribute(name);
+  for (const [name, value] of Object.entries(attrs)) root.setAttribute(name, value);
+  appliedAttrs = Object.keys(attrs);
+}
+
+/** Démarre (ou met à jour) les scripts des fonctionnalités actives du module, arrête les autres. */
+function applyFeatureScripts(moduleId: string | null, valuesIfActive: (featureId: string) => OptionValues | null): void {
   for (const [mId, scripts] of Object.entries(FEATURE_SCRIPTS))
     for (const [fId, script] of Object.entries(scripts)) {
-      if (mId === moduleId && active(fId)) script.start();
+      const values = mId === moduleId ? valuesIfActive(fId) : null;
+      if (values) script.start(values);
       else script.stop();
     }
 }
@@ -65,8 +77,9 @@ function apply(settings: Settings): void {
   if (state.kind !== "module") {
     log.debug(`${location.hostname} :`, state.kind);
     void applySiteStyles(false);
-    applyFeatureScripts(null, () => false);
+    applyFeatureScripts(null, () => null);
     applyCssVars({});
+    applyHtmlAttrs({});
     return;
   }
   const { module, domain } = state;
@@ -75,11 +88,17 @@ function apply(settings: Settings): void {
   for (const f of module.features) setFlag(`data-dme-off-${module.id}-${f.id}`, !ms.features[f.id]?.enabled);
   void applySiteStyles(settings.enabled && ms.enabled && module.replaceSiteStyles);
   const active = (f: string) => settings.enabled && ms.enabled && !!ms.features[f]?.enabled;
-  applyFeatureScripts(module.id, active);
+  applyFeatureScripts(module.id, (f) => (active(f) ? ms.features[f]!.values : null));
   const vars: Record<string, string> = {};
-  for (const f of module.features)
-    if (f.cssVars && active(f.id)) Object.assign(vars, f.cssVars(ms.features[f.id]!.values));
+  const attrs: Record<string, string> = {};
+  for (const f of module.features) {
+    if (!active(f.id)) continue;
+    const values = ms.features[f.id]!.values;
+    if (f.cssVars) Object.assign(vars, f.cssVars(values));
+    if (f.htmlAttrs) Object.assign(attrs, f.htmlAttrs(values));
+  }
   applyCssVars(vars);
+  applyHtmlAttrs(attrs);
   log.debug(`module ${module.name} (${domain}) :`, ms.enabled ? "actif" : "coupé");
 }
 
