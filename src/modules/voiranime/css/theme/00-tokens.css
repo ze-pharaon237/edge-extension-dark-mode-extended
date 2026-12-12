@@ -14,11 +14,11 @@
   --va-surface: #141620;
   --va-surface-2: #1c1f2c;
   --va-hover: #252939;
-  --va-border: #262a3a;
+  --va-border: #333950;
 
   --va-text: #e6e8f0;
-  --va-text-dim: #a3a8bb;
-  --va-text-faint: #6c7186;
+  --va-text-dim: #b0b5c7;
+  --va-text-faint: #868ba0;
 
   --va-u: clamp(0.85px, 0.0521vw, 1.4px);
 

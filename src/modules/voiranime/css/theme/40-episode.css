@@ -1,0 +1,171 @@
+/* Page épisode :
+   - en haut : fil d'Ariane, son dernier élément (nom de l'épisode) en grand titre ;
+   - le lecteur 16:9 prend la hauteur qui reste dans l'écran (il sert surtout à lancer
+     le plein écran) ; fil d'Ariane, titre, lecteur et barre partagent sa largeur, centrés ;
+   - une seule barre, centrée juste sous le lecteur (celle du bas du site) :
+     Prev, lecteur, épisode, Next. La barre du haut ne garde que le fil d'Ariane ;
+     le bouton lumière du site est masqué. */
+
+.reading-content-wrap .c-blog-post {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--va-u));
+
+  /* Largeur commune : celle du lecteur. Hauteur disponible pour lui : écran - en-tête
+     (logo et genres) - fil d'Ariane et titre - barre sous le lecteur - marges. */
+  > * {
+    width: min(100%, calc(1400 * var(--va-u)), (100vh - var(--va-nav-h) - calc(330 * var(--va-u))) * 16 / 9);
+    margin-inline: auto;
+  }
+}
+
+/* --- Haut : fil d'Ariane et titre --- */
+
+#manga-reading-nav-head {
+  .select-view,
+  .select-pagination {
+    display: none;
+  }
+
+  .breadcrumb li.active {
+    flex-basis: 100%;
+    margin-top: calc(6 * var(--va-u));
+    color: var(--va-text);
+    font-size: calc(26 * var(--va-u));
+    font-weight: 800;
+    line-height: 1.1;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  .action-icon:not(:has(li)) {
+    display: none;
+  }
+}
+
+/* --- Lecteur --- */
+
+.chapter-video-frame {
+  p {
+    margin: 0;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--va-radius-lg);
+    background: #000;
+    box-shadow: 0 calc(20 * var(--va-u)) calc(60 * var(--va-u)) rgb(0 0 0 / 70%);
+  }
+}
+
+/* --- Barre sous le lecteur --- */
+
+#manga-reading-nav-foot .wp-manga-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: calc(12 * var(--va-u));
+
+  .select-pagination,
+  .nav-links,
+  .select-view {
+    display: contents;
+  }
+
+  .nav-previous {
+    order: 1;
+  }
+
+  .selectpicker_version,
+  .selectpicker_chapter {
+    order: 2;
+  }
+
+  .nav-next {
+    order: 3;
+  }
+}
+
+/* Boutons Prev / Next */
+.select-pagination .btn {
+  display: inline-block;
+  padding: calc(12 * var(--va-u)) calc(30 * var(--va-u));
+  background: var(--va-surface);
+  border: 1px solid var(--va-border);
+  border-radius: var(--va-pill);
+  color: var(--va-text);
+  font-size: calc(16 * var(--va-u));
+  font-weight: 700;
+  transition: background 0.2s, border-color 0.2s;
+
+  &:hover {
+    border-color: var(--va-accent);
+    background: var(--va-accent-soft);
+    color: var(--va-text);
+  }
+
+  &.next_page {
+    background: var(--va-accent);
+    border-color: var(--va-accent);
+    color: #fff;
+
+    &:hover {
+      filter: brightness(1.12);
+    }
+  }
+}
+
+/* Listes déroulantes (lecteur, épisode), en pastilles */
+.select-view {
+  label {
+    margin: 0;
+  }
+
+  select {
+    appearance: none;
+    padding: calc(11 * var(--va-u)) calc(44 * var(--va-u)) calc(11 * var(--va-u)) calc(20 * var(--va-u));
+    background-color: var(--va-surface);
+    /* Chevron dessiné par deux dégradés */
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--va-text-dim) 50%),
+      linear-gradient(135deg, var(--va-text-dim) 50%, transparent 50%);
+    background-position:
+      right calc(22 * var(--va-u)) center,
+      right calc(16 * var(--va-u)) center;
+    background-size: calc(6 * var(--va-u)) calc(6 * var(--va-u));
+    background-repeat: no-repeat;
+    border: 1px solid var(--va-border);
+    border-radius: var(--va-pill);
+    color: var(--va-text);
+    font-size: calc(15 * var(--va-u));
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      border-color: var(--va-accent);
+    }
+
+    option {
+      background: var(--va-surface);
+    }
+  }
+
+  /* Si le site transforme les listes (bootstrap-select), on garde la liste native */
+  .bootstrap-select > .dropdown-toggle,
+  .bootstrap-select > .dropdown-menu {
+    display: none;
+  }
+}
+
+/* Bouton lumière du site : pas utilisé */
+.video-light {
+  display: none;
+}

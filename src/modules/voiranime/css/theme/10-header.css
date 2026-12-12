@@ -372,17 +372,17 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: calc(8 * var(--va-u));
-  padding: calc(12 * var(--va-u)) 0;
+  padding: calc(8 * var(--va-u)) 0;
 
   > li > a {
     display: block;
-    padding: calc(8 * var(--va-u)) calc(20 * var(--va-u));
-    background: var(--va-surface);
-    border: 1px solid var(--va-border);
+    padding: calc(6 * var(--va-u)) calc(16 * var(--va-u));
+    background: none;
+    border: 1px solid transparent;
     border-radius: var(--va-pill);
     color: var(--va-text-dim);
-    font-size: calc(15 * var(--va-u));
-    font-weight: 600;
+    font-size: calc(14 * var(--va-u));
+    font-weight: 500;
     transition: color 0.15s, border-color 0.15s, background 0.15s;
 
     &:hover {
