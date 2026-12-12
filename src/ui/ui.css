@@ -228,3 +228,91 @@ button.link {
     transition: none;
   }
 }
+
+small.block {
+  display: block;
+}
+
+p {
+  margin: 0;
+}
+
+/* --- Page d'options : menu à gauche --- */
+
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100vh;
+  padding: 20px 12px;
+  background: var(--bg-raised);
+  border-right: 1px solid var(--border);
+}
+
+.sidebar .header {
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 0 8px;
+}
+
+.sidebar .header h1 {
+  font-size: 14px;
+}
+
+.sidebar .header .version {
+  margin-left: 0;
+}
+
+.sidebar a {
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+}
+
+.sidebar a:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.sidebar a.active {
+  background: var(--bg-hover);
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.sidebar .nav-title {
+  margin: 14px 10px 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+  padding: 28px 32px 48px;
+}
+
+.page h2:not(:first-child) {
+  margin-top: 16px;
+}
+
+.page input[type="radio"] {
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+  align-self: flex-start;
+}

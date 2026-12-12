@@ -47,14 +47,18 @@ const statics = {
 };
 
 /**
- * Enveloppe le CSS d'une fonctionnalité pour pouvoir la couper sans recharger la page :
- * le content script pose data-dme-off, data-dme-off-<module> ou
- * data-dme-off-<module>-<fonctionnalité> sur <html>. Grâce à l'imbrication CSS, les
- * sélecteurs du fichier s'écrivent normalement ; `&` désigne <html>.
+ * Enveloppe un CSS pour pouvoir le couper sans recharger la page : le content script pose
+ * l'un des attributs `off` sur <html> (data-dme-off, data-dme-off-<module>…). Grâce à
+ * l'imbrication CSS, les sélecteurs du fichier s'écrivent normalement ; `&` désigne <html>.
  */
-function scopeCss(css, moduleId, featureId) {
-  const off = ["data-dme-off", `data-dme-off-${moduleId}`, `data-dme-off-${moduleId}-${featureId}`];
+function scopeCss(css, off) {
   return `:root:not(${off.map((a) => `[${a}]`).join(", ")}) {\n${css}\n}\n`;
+}
+
+async function writeScoped(from, to, off) {
+  const out = path.join(outDir, to);
+  await mkdir(path.dirname(out), { recursive: true });
+  await writeFile(out, scopeCss(await readFile(from, "utf8"), off));
 }
 
 // CSS des modules : src/modules/<module>/css/<fonctionnalité>.css -> modules/<module>/<fonctionnalité>.css
@@ -66,10 +70,8 @@ async function buildModuleCss() {
     if (!(await stat(cssDir).catch(() => null))?.isDirectory()) continue;
     for (const file of await readdir(cssDir)) {
       if (!file.endsWith(".css")) continue;
-      const css = await readFile(path.join(cssDir, file), "utf8");
-      const out = path.join(outDir, "modules", moduleId, file);
-      await mkdir(path.dirname(out), { recursive: true });
-      await writeFile(out, scopeCss(css, moduleId, file.slice(0, -4)));
+      const off = ["data-dme-off", `data-dme-off-${moduleId}`, `data-dme-off-${moduleId}-${file.slice(0, -4)}`];
+      await writeScoped(path.join(cssDir, file), `modules/${moduleId}/${file}`, off);
       count++;
     }
   }
@@ -104,6 +106,12 @@ try {
     await cp(path.join(src, from), path.join(outDir, to));
   }
   log(`${await buildModuleCss()} fichier(s) CSS de module`);
+  // Mode sombre générique : src/generic/css/*.css -> generic/*.css
+  for (const file of await readdir(path.join(src, "generic", "css"))) {
+    if (file.endsWith(".css")) {
+      await writeScoped(path.join(src, "generic", "css", file), `generic/${file}`, ["data-dme-off", "data-dme-off-generic"]);
+    }
+  }
 
   await cp(path.join(root, "public"), outDir, { recursive: true });
   await cp(path.join(src, "manifest.json"), path.join(outDir, "manifest.json"));

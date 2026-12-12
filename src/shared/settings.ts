@@ -14,9 +14,15 @@ export interface ModuleSettings {
   features: Record<string, FeatureSettings>;
 }
 
+/** Mode sombre générique : inversion des couleurs, ou mode sombre automatique du navigateur. */
+export type GenericMethod = "invert" | "browser";
+
 export interface Settings {
   enabled: boolean;
   logLevel: LogLevel;
+  /** Domaines (sous-domaines compris). Inclusion : mode générique ; exclusion : rien du tout. */
+  filters: { include: string[]; exclude: string[] };
+  generic: { method: GenericMethod };
   modules: Record<string, ModuleSettings>;
 }
 
@@ -44,9 +50,12 @@ export function withDefaults(raw: unknown): Settings {
       ),
     };
   }
+  const list = (v: unknown) => (Array.isArray(v) ? v.filter((d): d is string => typeof d === "string") : []);
   return {
     enabled: r.enabled ?? true,
     logLevel: r.logLevel ?? "info",
+    filters: { include: list(r.filters?.include), exclude: list(r.filters?.exclude) },
+    generic: { method: r.generic?.method === "browser" ? "browser" : "invert" },
     modules,
   };
 }
@@ -78,16 +87,4 @@ export function onSettingsChanged(cb: (next: Settings, prev: Settings) => void):
 
 export function moduleForHost(settings: Settings, hostname: string) {
   return findModuleForHost(hostname, (id) => settings.modules[id]?.domains ?? []);
-}
-
-/** Clés "module/fonctionnalité" dont le CSS doit être actif. */
-export function activeCssFeatures(settings: Settings): Set<string> {
-  const keys = new Set<string>();
-  if (!settings.enabled) return keys;
-  for (const m of MODULES) {
-    const ms = settings.modules[m.id];
-    if (!ms?.enabled) continue;
-    for (const f of m.features) if (f.css && ms.features[f.id]?.enabled) keys.add(`${m.id}/${f.id}`);
-  }
-  return keys;
 }

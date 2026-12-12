@@ -22,11 +22,18 @@ automatiques), dès qu'une première version y est publiée.
 
 ## Utilisation
 
-- **Popup** : interrupteur général et, pour le site courant, le module et ses
-  fonctionnalités. Sur un site inconnu, bouton « Ajouter » pour le rattacher à un module
-  (utile quand un site change d'adresse).
-- **Options** : réglages généraux et, par module, ses domaines (ajout, retrait, accès) et
-  ses fonctionnalités.
+- **Par défaut, rien** sur un site sans module.
+- **Filtres** (chaque domaine couvre ses sous-domaines) :
+  - **inclusion** : mode sombre générique sur le site ;
+  - **exclusion** : l'extension ne fait rien, modules compris. L'exclusion l'emporte.
+- **Mode sombre générique**, au choix dans les options :
+  - **inversion des couleurs** (images et vidéos gardent leurs couleurs) ;
+  - **mode sombre du navigateur** (celui de l'inspecteur), via l'API de débogage : Edge
+    affiche alors un bandeau « a commencé le débogage de ce navigateur ».
+- **Popup** : interrupteur général et état du site courant (module, inclus, exclu ou rien),
+  avec ses réglages rapides et les boutons Inclure, Exclure, Ne plus inclure / exclure.
+- **Options** : menu à gauche — Général, Filtres, puis une page par module (domaines,
+  fonctionnalités). Un site qui change d'adresse se met à jour dans la page de son module.
 - L'extension ne lit un site qu'après ton autorisation (bouton « Autoriser »).
 
 ## Développement
@@ -51,11 +58,12 @@ Tout passe par Docker (Node 26) : rien à installer sur la machine.
 ```
 src/
   manifest.json         permissions, version
-  background/           enregistre le CSS des modules et les règles réseau
+  background/           enregistre CSS et scripts, règles réseau, mode du navigateur
   content/              coupe ou rétablit le CSS en direct, sur la page
   modules/<site>/       module.ts (domaines, fonctionnalités) + css/<fonctionnalité>.css
+  generic/css/          mode sombre générique (inversion)
   popup/ options/ ui/   interface (Preact)
-  shared/               réglages, domaines, accès, logs
+  shared/               réglages, domaines, filtres (sites.ts), accès, logs
 tests/                  vitest
 build.mjs               esbuild + copie ; enveloppe le CSS des modules
 ```

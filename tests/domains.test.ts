@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findModuleForHost } from "../src/modules";
 import { hostMatches, matchPatterns, normalizeDomain } from "../src/shared/domains";
-import { activeCssFeatures, withDefaults } from "../src/shared/settings";
+import { withDefaults } from "../src/shared/settings";
 
 describe("normalizeDomain", () => {
   it.each([
@@ -57,14 +57,5 @@ describe("réglages", () => {
     const s = withDefaults({ modules: { voiranime: { domains: ["autre.site"], features: {} } } });
     expect(s.modules.voiranime?.domains).toEqual(["autre.site"]);
     expect(s.modules.voiranime?.features.theme?.enabled).toBe(true);
-  });
-
-  it("CSS actif : coupé avec l'extension, le module ou la fonctionnalité", () => {
-    expect(activeCssFeatures(withDefaults({}))).toEqual(new Set(["voiranime/theme"]));
-    expect(activeCssFeatures(withDefaults({ enabled: false })).size).toBe(0);
-    expect(activeCssFeatures(withDefaults({ modules: { voiranime: { enabled: false } } })).size).toBe(0);
-    expect(
-      activeCssFeatures(withDefaults({ modules: { voiranime: { features: { theme: { enabled: false } } } } })).size,
-    ).toBe(0);
   });
 });

@@ -1,13 +1,15 @@
-// Script commun, injecté dès le début du chargement sur les domaines des modules.
-// Le CSS des fonctionnalités est appliqué par le navigateur (voir background) ; ce
-// script ne fait que le couper ou le rétablir en direct, avec des attributs sur <html> :
-//   data-dme-off                      extension coupée
+// Script commun, injecté dès le début du chargement sur les sites des modules et les
+// sites inclus. Le CSS est appliqué par le navigateur (voir background) ; ce script ne
+// fait que le couper ou le rétablir en direct, avec des attributs sur <html> :
+//   data-dme-off                      extension coupée, ou site exclu
+//   data-dme-off-generic              mode générique (inversion) inactif ici
 //   data-dme-off-<module>             module coupé
 //   data-dme-off-<module>-<fonction>  fonctionnalité coupée
 // Il active ou rétablit aussi, en direct, les styles d'origine du site.
 import { createLogger, setLogLevel } from "../shared/log";
 import { MSG_SYNC } from "../shared/messages";
-import { loadSettings, moduleForHost, onSettingsChanged, type Settings } from "../shared/settings";
+import { loadSettings, onSettingsChanged, type Settings } from "../shared/settings";
+import { siteState } from "../shared/sites";
 import { isReplacing, startReplacing, stopReplacing } from "../shared/siteStyles";
 
 declare global {
@@ -38,14 +40,15 @@ async function applySiteStyles(replace: boolean): Promise<void> {
 
 function apply(settings: Settings): void {
   setLogLevel(settings.logLevel);
-  setFlag("data-dme-off", !settings.enabled);
-  const found = moduleForHost(settings, location.hostname);
-  if (!found) {
-    log.debug("aucun module pour", location.hostname);
+  const state = siteState(settings, location.hostname);
+  setFlag("data-dme-off", !settings.enabled || state.kind === "excluded");
+  setFlag("data-dme-off-generic", !(state.kind === "generic" && settings.generic.method === "invert"));
+  if (state.kind !== "module") {
+    log.debug(`${location.hostname} :`, state.kind);
     void applySiteStyles(false);
     return;
   }
-  const { module, domain } = found;
+  const { module, domain } = state;
   const ms = settings.modules[module.id]!;
   setFlag(`data-dme-off-${module.id}`, !ms.enabled);
   for (const f of module.features) setFlag(`data-dme-off-${module.id}-${f.id}`, !ms.features[f.id]?.enabled);
