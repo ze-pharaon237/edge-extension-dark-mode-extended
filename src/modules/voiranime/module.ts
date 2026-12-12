@@ -6,7 +6,6 @@ import { animeInfo } from "./animeinfo";
 import { characters } from "./cast";
 import { themes } from "./themes";
 import { navbar } from "./navbar";
-import { player } from "./player";
 import { versions } from "./versions";
 import { keys } from "./keys";
 import { cinema } from "./cinema";
@@ -41,7 +40,6 @@ export const voiranime: ModuleDef = {
       required: true,
     },
     header,
-    player,
     versions,
     navbar,
     animeInfo,

@@ -20,9 +20,11 @@ fonctionnalités propres au site, correctifs.
 - **Personnalisation** : couleur d'accent, noir pur (AMOLED), taille des affiches,
   largeur maximale du contenu.
 - **En-tête** : recherche dans la barre ou derrière une loupe, langue de recherche,
-  barre des genres, en-tête caché au défilement.
-- **Page épisode** : lecteur préféré, bouton VF / VOSTFR (seulement si l'autre version
-  existe), barre de navigation réglable.
+  résultats avec affiche, barre des genres, en-tête caché au défilement.
+- **Mode cinéma** : en plein écran (F11), en-tête masqué sur toutes les pages ; une
+  touche (`H`) ou la souris en haut de l'écran le fait revenir.
+- **Page épisode** : bouton VF / VOSTFR (seulement si l'autre version existe), barre
+  de navigation réglable, raccourcis clavier.
 - **Fiche anime** : infos AniList et MyAnimeList (note, rang, popularité, diffusion,
   liens), personnages et doubleurs, génériques.
 - **Raccourcis clavier** : VF / VOSTFR et recherche, touches au choix ; flèches du site
