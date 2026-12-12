@@ -7,7 +7,7 @@ import type { ModuleDef } from "../modules/types";
 import { removeAccess, requestAccess, requestAllSitesAccess } from "../shared/access";
 import { normalizeDomain } from "../shared/domains";
 import { LOG_LEVELS, type LogLevel } from "../shared/log";
-import { updateSettings, type GenericMethod, type Settings } from "../shared/settings";
+import { updateSettings, type Settings } from "../shared/settings";
 import { Header, Switch, useAccess, useSettings } from "../ui/components";
 
 const set = (change: (s: Settings) => void) => void updateSettings(change);
@@ -82,7 +82,6 @@ function DomainList(props: {
 function GeneralPage(props: { settings: Settings }) {
   const { settings } = props;
   const [error, setError] = useState("");
-  const setMethod = (method: GenericMethod) => set((s) => (s.generic.method = method));
   // Appliquer partout demande l'accès à tous les sites (demandé ici, depuis le clic)
   const setApplyByDefault = (on: boolean) => {
     setError("");
@@ -109,7 +108,10 @@ function GeneralPage(props: { settings: Settings }) {
       </label>
 
       <h2>Mode sombre générique</h2>
-      <p class="dim">Pour les sites sans module (hors exclusions, voir Filtres).</p>
+      <p class="dim">
+        Pour les sites sans module (hors exclusions, voir Filtres) : seuls les blocs trop clairs sont assombris et
+        les textes trop sombres éclaircis, en gardant les teintes (moteur de Dark Reader).
+      </p>
       <Switch
         label="Appliquer par défaut"
         hint={
@@ -121,33 +123,6 @@ function GeneralPage(props: { settings: Settings }) {
         onChange={setApplyByDefault}
       />
       {error && <span class="error">{error}</span>}
-      <label class="row">
-        <input
-          type="radio"
-          name="method"
-          checked={settings.generic.method === "adaptive"}
-          onChange={() => setMethod("adaptive")}
-        />
-        <span class="grow">
-          Adaptatif
-          <small class="block dim">
-            Assombrit seulement les blocs trop clairs et éclaircit les textes trop sombres, en gardant les teintes
-            (moteur de Dark Reader).
-          </small>
-        </span>
-      </label>
-      <label class="row">
-        <input
-          type="radio"
-          name="method"
-          checked={settings.generic.method === "invert"}
-          onChange={() => setMethod("invert")}
-        />
-        <span class="grow">
-          Inversion des couleurs
-          <small class="block dim">Inverse toute la page ; images et vidéos gardent leurs couleurs.</small>
-        </span>
-      </label>
     </>
   );
 }

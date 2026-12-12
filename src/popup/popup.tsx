@@ -95,7 +95,6 @@ function AllSitesWarning() {
 
 function GenericSite(props: { settings: Settings; domain: string | null; host: string }) {
   const { settings, domain } = props;
-  const method = settings.generic.method === "invert" ? "inversion des couleurs" : "adaptatif";
   return (
     <>
       <div class="row">
@@ -103,7 +102,7 @@ function GenericSite(props: { settings: Settings; domain: string | null; host: s
         <span class="dim">{domain ?? props.host}</span>
       </div>
       <span class="dim">
-        {domain ? "Site inclus" : "Appliqué par défaut"} : {method}.
+        {domain ? "Site inclus." : "Appliqué par défaut."}
       </span>
       {domain ? <AccessWarning domain={domain} /> : <AllSitesWarning />}
       <div class="row">

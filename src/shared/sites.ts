@@ -15,7 +15,6 @@ export type SiteState =
   | { kind: "generic"; domain: string | null }
   | { kind: "none" };
 
-export const GENERIC_INVERT_CSS = "generic/invert.css";
 /** Fond sombre posé dès le début du chargement, le temps que le mode adaptatif s'applique. */
 export const GENERIC_FALLBACK_CSS = "generic/fallback.css";
 export const GENERIC_ADAPTIVE_JS = "generic.js";
@@ -36,16 +35,10 @@ export function siteState(settings: Settings, hostname: string): SiteState {
   return { kind: "none" };
 }
 
-/** Mode générique actif sur ce site (extension active) ? */
-function genericHere(settings: Settings, hostname: string): boolean {
-  return settings.enabled && siteState(settings, hostname).kind === "generic";
-}
-
-/** Fichiers CSS qui doivent être actifs sur ce site (hors fond de secours). */
+/** Fichiers CSS des modules qui doivent être actifs sur ce site. */
 export function cssFilesFor(settings: Settings, hostname: string): string[] {
   if (!settings.enabled) return [];
   const state = siteState(settings, hostname);
-  if (state.kind === "generic") return settings.generic.method === "invert" ? [GENERIC_INVERT_CSS] : [];
   if (state.kind !== "module") return [];
   const ms = settings.modules[state.module.id];
   if (!ms?.enabled) return [];
@@ -54,12 +47,12 @@ export function cssFilesFor(settings: Settings, hostname: string): string[] {
     .map((f) => featureCssFile(state.module.id, f.id));
 }
 
-/** Scripts propres au site (en plus du script commun). */
-export function jsFilesFor(settings: Settings, hostname: string): string[] {
-  return genericHere(settings, hostname) && settings.generic.method === "adaptive" ? [GENERIC_ADAPTIVE_JS] : [];
+/** Mode sombre générique (adaptatif) voulu sur ce site ? */
+export function wantsAdaptive(settings: Settings, hostname: string): boolean {
+  return settings.enabled && siteState(settings, hostname).kind === "generic";
 }
 
-/** Mode adaptatif voulu sur ce site ? */
-export function wantsAdaptive(settings: Settings, hostname: string): boolean {
-  return jsFilesFor(settings, hostname).length > 0;
+/** Scripts propres au site (en plus du script commun). */
+export function jsFilesFor(settings: Settings, hostname: string): string[] {
+  return wantsAdaptive(settings, hostname) ? [GENERIC_ADAPTIVE_JS] : [];
 }

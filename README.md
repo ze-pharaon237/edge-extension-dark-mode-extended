@@ -27,10 +27,8 @@ automatiques), dès qu'une première version y est publiée.
 - **Filtres** (chaque domaine couvre ses sous-domaines) :
   - **inclusion** : mode sombre générique sur le site ;
   - **exclusion** : l'extension ne fait rien, modules compris. L'exclusion l'emporte.
-- **Mode sombre générique**, au choix dans les options :
-  - **adaptatif** (défaut) : seuls les blocs trop clairs sont assombris et les textes trop
-    sombres éclaircis, teintes conservées (moteur de Dark Reader) ;
-  - **inversion des couleurs** de toute la page (images et vidéos gardent leurs couleurs).
+- **Mode sombre générique** (adaptatif) : seuls les blocs trop clairs sont assombris et
+  les textes trop sombres éclaircis, teintes conservées (moteur de Dark Reader).
 - **Popup** : interrupteur général et état du site courant (module, inclus, exclu ou rien),
   avec ses réglages rapides et les boutons Inclure, Exclure, Ne plus inclure / exclure.
 - **Options** : menu à gauche — Général, Filtres, puis une page par module (domaines,
@@ -62,7 +60,7 @@ src/
   background/           enregistre CSS et scripts, règles réseau, téléchargements
   content/              coupe ou rétablit le CSS en direct, sur la page
   modules/<site>/       module.ts (domaines, fonctionnalités) + css/<fonctionnalité>.css
-  generic/css/          mode sombre générique : inversion, fond de secours (adaptatif)
+  generic/css/          mode sombre générique : fond de secours au chargement
   popup/ options/ ui/   interface (Preact)
   shared/               réglages, domaines, filtres (sites.ts), accès, logs
 tests/                  vitest

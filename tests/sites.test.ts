@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { withDefaults } from "../src/shared/settings";
-import { GENERIC_INVERT_CSS, cssFilesFor, jsFilesFor, siteState, wantsAdaptive } from "../src/shared/sites";
+import { GENERIC_ADAPTIVE_JS, cssFilesFor, jsFilesFor, siteState, wantsAdaptive } from "../src/shared/sites";
 
 const THEME = "modules/voiranime/theme.css";
 
@@ -38,14 +38,9 @@ describe("fichiers par site", () => {
     expect(cssFilesFor(settings(), "voiranime.cx")).toEqual([THEME]);
     expect(jsFilesFor(settings(), "voiranime.cx")).toEqual([]);
   });
-  it("site inclus, adaptatif (défaut) : script, pas de CSS", () => {
+  it("site inclus : script du mode adaptatif, pas de CSS de module", () => {
     expect(cssFilesFor(settings(), "example.com")).toEqual([]);
-    expect(wantsAdaptive(settings(), "example.com")).toBe(true);
-  });
-  it("site inclus, inversion : CSS, pas de script", () => {
-    const s = settings({ generic: { method: "invert" } });
-    expect(cssFilesFor(s, "example.com")).toEqual([GENERIC_INVERT_CSS]);
-    expect(jsFilesFor(s, "example.com")).toEqual([]);
+    expect(jsFilesFor(settings(), "example.com")).toEqual([GENERIC_ADAPTIVE_JS]);
   });
   it("site exclu, extension coupée ou site inconnu : rien", () => {
     expect(cssFilesFor(settings(), "exclu.voiranime.cx")).toEqual([]);
@@ -53,6 +48,4 @@ describe("fichiers par site", () => {
     expect(wantsAdaptive(settings({ enabled: false }), "example.com")).toBe(false);
     expect(wantsAdaptive(settings(), "autre.org")).toBe(false);
   });
-  it("ancien réglage « browser » : repasse en adaptatif", () =>
-    expect(withDefaults({ generic: { method: "browser" } }).generic.method).toBe("adaptive"));
 });

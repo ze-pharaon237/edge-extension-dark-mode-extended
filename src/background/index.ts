@@ -5,7 +5,7 @@
 //       le CSS de chaque fonctionnalité active d'un module ;
 //       replace.js pour un module qui remplace les styles du site ;
 //       mode générique (sites inclus, ou tous les sites sans module si « appliquer par
-//       défaut ») : generic.js + fond de secours (adaptatif) ou CSS d'inversion ;
+//       défaut ») : generic.js et son fond de secours ;
 //   - règles réseau dynamiques : blocage des feuilles de style chargées par un site
 //     dont le module les remplace.
 // Sur les onglets déjà ouverts, le content script coupe en direct (attributs sur <html>)
@@ -19,7 +19,6 @@ import { loadSettings, onSettingsChanged, type Settings } from "../shared/settin
 import {
   GENERIC_ADAPTIVE_JS,
   GENERIC_FALLBACK_CSS,
-  GENERIC_INVERT_CSS,
   cssFilesFor,
   jsFilesFor,
 } from "../shared/sites";
@@ -71,11 +70,7 @@ async function syncContentScripts(settings: Settings): Promise<void> {
         if (f.css && ms.features[f.id]?.enabled) add(`${m.id}-${f.id}`, matches, { css: [featureCssFile(m.id, f.id)] });
       }
     }
-    if (settings.generic.method === "invert") {
-      add("generic-invert", generic, { css: [GENERIC_INVERT_CSS] }, notGeneric);
-    } else {
-      add("generic-adaptive", generic, { js: [GENERIC_ADAPTIVE_JS], css: [GENERIC_FALLBACK_CSS] }, notGeneric);
-    }
+    add("generic-adaptive", generic, { js: [GENERIC_ADAPTIVE_JS], css: [GENERIC_FALLBACK_CSS] }, notGeneric);
   }
 
   const old = await chrome.scripting.getRegisteredContentScripts();

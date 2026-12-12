@@ -43,7 +43,6 @@ const entries = {
 
 // CSS du mode générique -> attribut qui le coupe (posé par les content scripts)
 const GENERIC_CSS = {
-  "invert.css": "data-dme-off-invert", // inversion inactive sur ce site
   "fallback.css": "data-dme-ready", // le mode adaptatif a pris le relais
 };
 
