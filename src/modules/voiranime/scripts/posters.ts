@@ -10,6 +10,7 @@ import { eachElement } from "./dom";
 const POSTERS: [selector: string, sizes: string][] = [
   [".item-thumb img[srcset]", "320px"],
   [".summary_image img[srcset]", "420px"],
+  [".tab-thumb img[srcset]", "240px"],
 ];
 /** En dessous de cette largeur, le srcset n'a pas de version assez grande. */
 const MIN_WIDTH = 300;

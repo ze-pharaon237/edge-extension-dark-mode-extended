@@ -120,6 +120,17 @@ textarea {
   display: block;
 }
 
+/* Blocs repliables de Bootstrap (ouverts et fermés par le JS du site) */
+.collapse:not(.show) {
+  display: none;
+}
+
+.collapsing {
+  height: 0;
+  overflow: hidden;
+  transition: height 0.3s ease;
+}
+
 /* Icônes (polices du site conservées) : alignement */
 i.icon,
 i[class^="ion-"],

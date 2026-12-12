@@ -1,0 +1,289 @@
+/* Pages d'archive (genre, année…) :
+   - bandeau du haut (le fil d'Ariane du site, sans son image de fond) : mur d'affiches
+     en perspective à droite (copies posées par le script : .dme-va-wall), fil d'Ariane,
+     titre de la page en très grand et nombre de résultats (déplacés par le script) ;
+   - bloc des genres en pastilles sur verre dépoli, nombre d'animes en petit, genre
+     courant en couleur d'accent (data-dme-current) ; la flèche du site replie le bloc ;
+   - dessous : « Trier par » et la grille d'affiches de l'accueil. */
+
+/* Image de fond du site (style en ligne, ici et sur la recherche) : une taille nulle
+   ne l'affiche pas */
+.c-breadcrumb-wrapper,
+.c-search-header__wrapper {
+  background-size: 0 0;
+}
+
+.site-content:has(> .c-breadcrumb-wrapper) {
+  padding-top: 0;
+}
+
+/* --- Bandeau --- */
+
+.site-content > .c-breadcrumb-wrapper {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: calc(76 * var(--va-u)) 0 calc(44 * var(--va-u));
+  margin-bottom: calc(16 * var(--va-u));
+
+  /* Lueur d'accent derrière le titre, fondu vers la page (à gauche et en bas) */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(40% 70% at 12% 30%, color-mix(in srgb, var(--va-accent) 20%, transparent), transparent),
+      linear-gradient(0deg, var(--va-bg) 0%, transparent 35%),
+      linear-gradient(90deg, var(--va-bg) 30%, rgb(11 12 18 / 75%) 55%, rgb(11 12 18 / 20%) 100%);
+  }
+
+  .row > .col-md-12 {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) 1fr;
+    grid-template-areas:
+      "crumb crumb"
+      "title count"
+      "genres genres";
+    align-items: end;
+    column-gap: calc(24 * var(--va-u));
+  }
+
+  .c-breadcrumb {
+    grid-area: crumb;
+    margin-bottom: calc(18 * var(--va-u));
+  }
+}
+
+/* Mur d'affiches : deux rangées inclinées, qui s'effacent vers le texte */
+.dme-va-wall {
+  position: absolute;
+  inset: calc(-120 * var(--va-u)) calc(-80 * var(--va-u)) calc(-120 * var(--va-u)) 40%;
+  z-index: -2;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-content: center;
+  gap: calc(18 * var(--va-u));
+  pointer-events: none;
+  transform: perspective(calc(1600 * var(--va-u))) rotateY(-18deg) rotateZ(-6deg);
+  transform-origin: 100% 50%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+
+  img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--va-radius-lg);
+    background: var(--va-surface);
+    box-shadow: 0 calc(20 * var(--va-u)) calc(40 * var(--va-u)) rgb(0 0 0 / 60%);
+    filter: brightness(0.62) saturate(1.2);
+  }
+
+  /* Une rangée sur deux décalée, comme une affiche de cinéma */
+  img:nth-child(n + 6) {
+    translate: calc(-60 * var(--va-u)) 0;
+  }
+}
+
+/* Titre de la page */
+.c-breadcrumb-wrapper .entry-header {
+  grid-area: title;
+
+  /* Trait d'accent au-dessus */
+  &::before {
+    content: "";
+    display: block;
+    width: calc(64 * var(--va-u));
+    height: calc(4 * var(--va-u));
+    margin-bottom: calc(18 * var(--va-u));
+    border-radius: var(--va-pill);
+    background: var(--va-accent);
+    box-shadow: 0 0 calc(18 * var(--va-u)) var(--va-accent);
+  }
+
+  h1 {
+    margin: 0;
+    padding-bottom: 0.08em;
+    font-size: calc(92 * var(--va-u));
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    background: linear-gradient(100deg, #fff 35%, color-mix(in srgb, var(--va-accent) 70%, #fff) 100%);
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 calc(6 * var(--va-u)) calc(28 * var(--va-u)) rgb(0 0 0 / 55%));
+  }
+}
+
+/* Nombre de résultats : pastille à droite du titre */
+.c-breadcrumb-wrapper .col-md-12 > .h4 {
+  grid-area: count;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--va-u));
+  margin-bottom: calc(14 * var(--va-u));
+  padding: calc(7 * var(--va-u)) calc(16 * var(--va-u));
+  background: rgb(255 255 255 / 6%);
+  backdrop-filter: blur(calc(8 * var(--va-u)));
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: var(--va-pill);
+  color: var(--va-text-dim);
+  font-size: calc(15 * var(--va-u));
+  font-weight: 700;
+  white-space: nowrap;
+
+  i {
+    color: var(--va-star);
+    font-size: calc(17 * var(--va-u));
+  }
+}
+
+/* --- Bloc des genres --- */
+
+.c-genres-block {
+  grid-area: genres;
+  max-width: calc(1180 * var(--va-u));
+  margin-top: calc(34 * var(--va-u));
+}
+
+.genres_wrap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "label toggle"
+    "list list";
+  align-items: center;
+  gap: calc(12 * var(--va-u)) calc(12 * var(--va-u));
+
+  > .c-blog__heading {
+    grid-area: label;
+    margin: 0;
+
+    h5 {
+      margin: 0;
+      color: var(--va-text-faint);
+      font-size: calc(13 * var(--va-u));
+      font-weight: 800;
+      letter-spacing: 0.16em;
+    }
+  }
+}
+
+/* Flèche du site : replie ou déplie la liste */
+.btn-genres {
+  grid-area: toggle;
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  width: calc(28 * var(--va-u));
+  height: calc(28 * var(--va-u));
+  border: 1px solid var(--va-border);
+  border-radius: 50%;
+  color: var(--va-text-dim);
+  font-size: calc(18 * var(--va-u));
+  cursor: pointer;
+  transition: rotate 0.2s, color 0.15s, border-color 0.15s;
+
+  &:not(.active) {
+    rotate: -90deg;
+  }
+
+  &:hover {
+    color: var(--va-text);
+    border-color: var(--va-accent);
+  }
+}
+
+.genres__collapse {
+  grid-area: list;
+}
+
+.c-genres-block .row.genres {
+  margin: 0;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(8 * var(--va-u));
+    padding: 0;
+  }
+
+  li {
+    flex: none;
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: calc(6 * var(--va-u));
+    padding: calc(7 * var(--va-u)) calc(15 * var(--va-u));
+    background: rgb(20 22 32 / 60%);
+    backdrop-filter: blur(calc(8 * var(--va-u)));
+    border: 1px solid rgb(255 255 255 / 8%);
+    border-radius: var(--va-pill);
+    color: var(--va-text-dim);
+    font-size: calc(14 * var(--va-u));
+    font-weight: 600;
+    transition: color 0.15s, background 0.15s, border-color 0.15s, translate 0.15s;
+
+    &:hover {
+      translate: 0 calc(-2 * var(--va-u));
+      background: var(--va-accent-soft);
+      border-color: var(--va-accent);
+      color: var(--va-text);
+    }
+
+    &[data-dme-current] {
+      background: var(--va-accent);
+      border-color: var(--va-accent);
+      color: #fff;
+      box-shadow: 0 0 calc(20 * var(--va-u)) color-mix(in srgb, var(--va-accent) 55%, transparent);
+
+      .count {
+        color: rgb(255 255 255 / 75%);
+      }
+    }
+  }
+
+  .count {
+    color: var(--va-text-faint);
+    font-size: calc(12 * var(--va-u));
+    font-weight: 500;
+  }
+}
+
+/* --- Tri, au-dessus de la grille --- */
+
+.archive .c-page__content > .tab-wrap .c-blog__heading {
+  margin-bottom: calc(28 * var(--va-u));
+}
+
+/* --- Écrans étroits : mur en fond plein, titre plus petit --- */
+
+@media (max-width: 767px) {
+  .dme-va-wall {
+    left: 0;
+    opacity: 0.45;
+  }
+
+  .site-content > .c-breadcrumb-wrapper .row > .col-md-12 {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "crumb"
+      "title"
+      "count"
+      "genres";
+  }
+
+  .c-breadcrumb-wrapper .entry-header h1 {
+    font-size: calc(56 * var(--va-u));
+  }
+
+  .c-breadcrumb-wrapper .col-md-12 > .h4 {
+    margin: calc(14 * var(--va-u)) 0 0;
+  }
+}

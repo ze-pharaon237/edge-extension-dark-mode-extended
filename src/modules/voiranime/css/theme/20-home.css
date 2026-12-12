@@ -1,4 +1,4 @@
-/* Accueil et listes d'animes :
+/* Accueil et listes d'animes (nouveautés, prochainement, genres) :
    - la barre latérale disparaît quand elle ne contient que la recherche (déjà dans
      l'en-tête) et le contenu prend toute la largeur ;
    - titre de section et onglets Tous / VOSTFR / VF ;
@@ -60,8 +60,25 @@
   }
 }
 
+/* « Trier par » devant les onglets (genres, recherche) */
+.c-nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(10 * var(--va-u)) calc(14 * var(--va-u));
+
+  > span {
+    color: var(--va-text-faint);
+    font-size: calc(12 * var(--va-u));
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+}
+
 .c-tabs-content {
   display: flex;
+  flex-wrap: wrap;
   padding: calc(3 * var(--va-u));
   background: var(--va-surface);
   border: 1px solid var(--va-border);
@@ -87,9 +104,9 @@
   }
 }
 
-/* --- Grille d'affiches --- */
+/* --- Grille d'affiches (aussi : liste A-Z) --- */
 
-.page-content-listing.item-default {
+.page-content-listing:is(.item-default, .item-a-z-item) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(var(--va-card-min), 1fr));
   gap: calc(40 * var(--va-u)) calc(22 * var(--va-u));
@@ -215,14 +232,23 @@
       display: none;
     }
 
+    /* Le nom d'épisode peut être long (« (FILM VOSTFR) Titre complet… ») : la
+       pastille rétrécit avec des points de suspension, la date garde sa place */
+    .chapter {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
     .chapter a {
-      display: inline-block;
+      display: block;
+      overflow: hidden;
       padding: calc(3 * var(--va-u)) calc(11 * var(--va-u));
       background: var(--va-accent-soft);
       border-radius: var(--va-pill);
       color: var(--va-accent);
       font-weight: 700;
       white-space: nowrap;
+      text-overflow: ellipsis;
 
       &:hover {
         background: var(--va-accent);
@@ -231,7 +257,8 @@
     }
 
     .post-on {
-      min-width: 0;
+      flex: none;
+      max-width: 60%;
       overflow: hidden;
       color: var(--va-text-faint);
       white-space: nowrap;
