@@ -2,7 +2,7 @@
 // MyAnimeList de l'anime, déjà lue pour Infos anime et Personnages.
 // Ici, la partie sans DOM ni réseau, partagée par le script en page et le service worker.
 import type { FeatureDef } from "../types";
-import { MAL_ORIGINS } from "./animeinfo";
+import { MAL_ORIGINS, anilistService } from "./animeinfo";
 import { LOAD_CHOICES, LONG_TTL_CHOICES } from "./cast";
 import { decodeHtml, textOf } from "./html";
 
@@ -99,6 +99,7 @@ export function parseMalThemes(html: string): Themes {
 export const themes: FeatureDef = {
   id: "themes",
   name: "Génériques (MyAnimeList)",
+  tab: "Génériques",
   description:
     "Fiche anime, après les personnages : génériques d'ouverture et de fin (titre, artiste, épisodes), lus sur la page MyAnimeList déjà lue pour Infos anime.",
   css: true,
@@ -108,6 +109,7 @@ export const themes: FeatureDef = {
     site: "myanimelist.net",
     why: "Lire les génériques sur la page MyAnimeList de l'anime.",
   },
+  services: [anilistService("Trouver l'anime d'après son titre (et son identifiant MyAnimeList).")],
   options: [
     {
       id: "load",

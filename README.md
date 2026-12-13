@@ -47,9 +47,13 @@ automatiques).
 - **Popup** : interrupteur général et état du site courant (module, inclus, exclu ou rien),
   avec ses réglages rapides, les boutons Inclure, Exclure, Ne plus inclure / exclure, et
   le cache de la page courante à vider.
-- **Options** : menu à gauche — Général, Filtres, une page par module (domaines,
-  fonctionnalités), Sauvegarde (export, import, réglages par défaut) et Log. Un site qui
-  change d'adresse se met à jour dans la page de son module.
+- **Options** : menu à gauche — Général, Filtres, Cache, une page par module, puis Log,
+  Import / export (fichier de configuration, réglages par défaut), Permissions (chaque
+  site dont l'extension a besoin, autorisé ou non, à quoi il sert, bouton pour l'autoriser
+  ou le retirer ; sites appelés sans permission, comme AniList) et À propos. La page
+  d'un module a des onglets : Général (module actif, domaines, aperçu des
+  fonctionnalités) puis un onglet par fonctionnalité. Un site qui change d'adresse se
+  met à jour dans l'onglet Général de son module.
 - L'extension ne lit un site qu'après ton autorisation (bouton « Autoriser »).
 
 ## Développement

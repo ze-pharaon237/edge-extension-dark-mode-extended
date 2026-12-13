@@ -9,6 +9,7 @@
   --text-dim: #9094a0;
   --accent: #8ea6c8;
   --warn: #d1a35c;
+  --ok: #7fb58a;
   --error: #d46a6a;
   --radius: 6px;
   --font: system-ui, "Segoe UI", sans-serif;
@@ -67,6 +68,10 @@ h3 {
 
 .error {
   color: var(--error);
+}
+
+.ok {
+  color: var(--ok);
 }
 
 button,
@@ -129,16 +134,6 @@ button.link {
   gap: 8px;
   padding: 12px 0;
   border-top: 1px solid var(--border);
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
 }
 
 .row {
@@ -229,7 +224,8 @@ button.link {
   }
 }
 
-small.block {
+small.block,
+span.block {
   display: block;
 }
 
@@ -241,7 +237,7 @@ p {
 
 .layout {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -272,22 +268,21 @@ p {
   margin-left: 0;
 }
 
+/* Entrées du menu : pas de bulle, un trait d'accent à gauche pour la page courante */
 .sidebar a {
   padding: 6px 10px;
-  border-radius: var(--radius);
+  border-left: 2px solid transparent;
   color: var(--text-dim);
 }
 
 .sidebar a:hover {
-  background: var(--bg-hover);
   color: var(--text);
   text-decoration: none;
 }
 
 .sidebar a.active {
-  background: var(--bg-hover);
   color: var(--text);
-  box-shadow: inset 2px 0 0 var(--accent);
+  border-left-color: var(--accent);
 }
 
 .sidebar .nav-title {
@@ -298,16 +293,91 @@ p {
   color: var(--text-dim);
 }
 
+/* Largeur bornée : lisible sur un écran ultra-large sans être à l'étroit */
 .page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-width: 720px;
-  padding: 28px 32px 48px;
+  max-width: 980px;
+  padding: 28px 40px 64px;
+}
+
+.page > * + * {
+  margin-top: 12px;
+}
+
+/* Les lignes de réglage se suivent, séparées par leur trait */
+.page > .field {
+  margin-top: 0;
 }
 
 .page h2:not(:first-child) {
   margin-top: 16px;
+}
+
+/* Titre de la page, repris du menu */
+.page h2.page-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.page h2.page-title + h2 {
+  margin-top: 4px;
+}
+
+/* Onglets (page d'un module) : passent à la ligne quand ils sont nombreux */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs .tab {
+  margin-bottom: -1px;
+  padding: 6px 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.tabs .tab:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tabs .tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+/* Fonctionnalité coupée */
+.tabs .tab.off {
+  opacity: 0.55;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Permissions */
+code {
+  font: 12px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+/* À propos */
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.about-head img {
+  width: 56px;
+  height: 56px;
 }
 
 .page input[type="radio"] {
@@ -317,20 +387,77 @@ p {
   align-self: flex-start;
 }
 
-/* --- Réglages d'une fonctionnalité, sous son interrupteur --- */
+/* --- Ligne de réglage : libellé à gauche, contrôle et aide à droite --- */
 
-.feature-options {
+.field {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 6px 28px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.field-label {
+  padding-top: 4px;
+  color: var(--text-dim);
+}
+
+.field-control {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: 2px 0 8px 18px;
-  padding-left: 16px;
-  border-left: 2px solid var(--border);
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field-control select {
+  max-width: 100%;
+}
+
+/* Même hauteur qu'une liste déroulante : l'interrupteur s'aligne sur son libellé */
+.field-control > .switch,
+.field-control > .row {
+  min-height: 28px;
+}
+
+.field-control > .row > .switch + a {
+  margin-left: 10px;
+}
+
+.field-help {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.field-help.warn {
+  color: var(--warn);
+}
+
+.field-help.error {
+  color: var(--error);
+}
+
+.field.disabled .field-label {
+  opacity: 0.5;
+}
+
+/* Listes (domaines, noms, ordre) : toute la largeur, sans s'étirer à l'excès */
+.field-control > .list,
+.field-control > form.row,
+.field-control > .row.boxed,
+.field-control > .row:has(> .grow) {
+  align-self: stretch;
+  max-width: 560px;
+}
+
+.field-control > .list > li {
+  min-height: 30px;
 }
 
 /* Intertitre d'un groupe de réglages */
-.feature-options .option-section {
-  margin: 6px 0 -2px;
+h3.field-section {
+  margin-top: 28px;
+  padding-bottom: 6px;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -338,15 +465,26 @@ p {
   color: var(--text-dim);
 }
 
-.feature-options .option-section:first-child {
-  margin-top: 0;
+.page > h3.field-section + p {
+  margin-top: 10px;
 }
 
-.feature-options input[type="color"] {
+.field input[type="color"] {
   width: 44px;
   height: 28px;
   padding: 2px;
   cursor: pointer;
+}
+
+button.icon {
+  min-width: 30px;
+  padding: 2px 8px;
+}
+
+@media (max-width: 760px) {
+  .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 button:disabled,
@@ -354,13 +492,6 @@ input:disabled,
 select:disabled {
   opacity: 0.5;
   cursor: default;
-}
-
-/* Liste ordonnée (réglage) */
-.list-option {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 /* Liste à cases ordonnée (réglage « order ») */
@@ -376,7 +507,7 @@ select:disabled {
   accent-color: var(--accent);
 }
 
-.list-option .rank {
+.list .rank {
   min-width: 1.5em;
   text-align: right;
 }
@@ -398,18 +529,18 @@ kbd {
   text-align: center;
 }
 
-.key-option .key-input {
+.key-input {
   min-width: 11em;
   padding: 3px 8px;
   text-align: center;
 }
 
-.key-option .key-input.recording {
+.key-input.recording {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.site-keys kbd {
+.field-label kbd {
   min-width: 2.4em;
 }
 
@@ -481,4 +612,16 @@ button.danger:hover:not(:disabled) {
 /* La page Log a besoin de largeur */
 .page:has(.log-lines) {
   max-width: 1100px;
+}
+
+/* Cache : tailles sur une colonne, boutons alignés */
+.cache-stats {
+  min-width: 12em;
+}
+
+/* Permissions : motifs d'un accès */
+.perm-origins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
 }

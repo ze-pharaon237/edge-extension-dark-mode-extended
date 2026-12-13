@@ -11,7 +11,7 @@
 // Ici, la partie sans DOM ni réseau, partagée par le script en page et le service worker.
 import { DAY } from "../../shared/cache";
 import type { FeatureDef } from "../types";
-import { MAL_ORIGINS } from "./animeinfo";
+import { MAL_ORIGINS, anilistService } from "./animeinfo";
 import { textOf } from "./html";
 
 export type Role = "main" | "supporting" | "background";
@@ -275,6 +275,7 @@ const DEFAULT_LANGS = ["Japanese", "French", "English", "Spanish", "Portuguese",
 export const characters: FeatureDef = {
   id: "characters",
   name: "Personnages et doubleurs",
+  tab: "Personnages",
   description:
     "Fiche anime, après la liste des épisodes : personnages en cartes qui se retournent (survol ou clic) pour montrer le doubleur. Source et langue changeables sur la fiche, sans toucher aux réglages.",
   css: true,
@@ -284,6 +285,7 @@ export const characters: FeatureDef = {
     site: "myanimelist.net",
     why: "Lire les personnages sur MyAnimeList (source par défaut, ou choisie sur la fiche).",
   },
+  services: [anilistService("Trouver l'anime d'après son titre ; lire les personnages quand la source est AniList.")],
   options: [
     {
       id: "source",

@@ -31,7 +31,9 @@ export function useAccess(domains: string[]): Record<string, boolean> {
 export function Switch(props: {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label: ComponentChildren;
+  /** Texte à côté de l'interrupteur ; sans texte, `ariaLabel` le nomme. */
+  label?: ComponentChildren;
+  ariaLabel?: string;
   hint?: ComponentChildren;
   disabled?: boolean;
 }) {
@@ -40,15 +42,37 @@ export function Switch(props: {
       <input
         type="checkbox"
         role="switch"
+        aria-label={props.ariaLabel}
         checked={props.checked}
         disabled={props.disabled}
         onChange={(e) => props.onChange(e.currentTarget.checked)}
       />
-      <span class="text">
-        {props.label}
-        {props.hint && <small>{props.hint}</small>}
-      </span>
+      {(props.label || props.hint) && (
+        <span class="text">
+          {props.label}
+          {props.hint && <small>{props.hint}</small>}
+        </span>
+      )}
     </label>
+  );
+}
+
+/** Une ligne de réglage (options) : libellé à gauche, contrôle et aide à droite. */
+export function Field(props: {
+  label: ComponentChildren;
+  help?: ComponentChildren;
+  /** Réglage sans effet pour l'instant : libellé grisé. */
+  disabled?: boolean;
+  children: ComponentChildren;
+}) {
+  return (
+    <div class={props.disabled ? "field disabled" : "field"}>
+      <div class="field-label">{props.label}</div>
+      <div class="field-control">
+        {props.children}
+        {props.help && <div class="field-help">{props.help}</div>}
+      </div>
+    </div>
   );
 }
 

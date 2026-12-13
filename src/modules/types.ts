@@ -59,6 +59,16 @@ export interface FeatureAccess {
   requires?: OptionCondition;
 }
 
+/** Site tiers appelé sans permission (API publique), montré dans la page Permissions. */
+export interface FeatureService {
+  /** Nom du site */
+  site: string;
+  /** Adresse appelée */
+  url: string;
+  /** Ce qui lui est demandé */
+  why: string;
+}
+
 export type OptionValue = string | boolean | string[];
 export type OptionValues = Record<string, OptionValue>;
 
@@ -66,6 +76,8 @@ export interface FeatureDef {
   /** Identifiant stable (réglages, attributs, nom du fichier CSS). */
   id: string;
   name: string;
+  /** Nom court, pour son onglet dans les options (sinon `name`). */
+  tab?: string;
   description: string;
   /** La fonctionnalité a un CSS : src/modules/<module>/css/<id>.css */
   css: boolean;
@@ -86,6 +98,8 @@ export interface FeatureDef {
   htmlAttrs?: (values: OptionValues) => Record<string, string>;
   /** Accès à un site tiers, demandé depuis les options. */
   access?: FeatureAccess;
+  /** Sites tiers appelés sans permission. */
+  services?: FeatureService[];
   /**
    * Raccourcis clavier du site lui-même, montrés en lecture seule avant les réglages.
    * `toggle` : réglage (case) qui les garde actifs ou les coupe.

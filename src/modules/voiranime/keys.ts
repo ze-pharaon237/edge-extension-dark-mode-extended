@@ -8,6 +8,7 @@ import type { FeatureDef } from "../types";
 export const keys: FeatureDef = {
   id: "keys",
   name: "Raccourcis clavier",
+  tab: "Raccourcis",
   description:
     "Raccourcis de l'extension (VF / VOSTFR, recherche, en-tête du mode cinéma) ; flèches du site désactivables. Sans effet quand le lecteur vidéo a le focus.",
   css: false,

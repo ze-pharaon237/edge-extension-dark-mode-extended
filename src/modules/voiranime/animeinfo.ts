@@ -17,7 +17,7 @@
 //     année colle. La page propose son nom et demande avant de charger ;
 //   - aucune : rien n'est affiché.
 import { DAY, HOUR } from "../../shared/cache";
-import type { FeatureDef, OptionCondition } from "../types";
+import type { FeatureDef, FeatureService, OptionCondition } from "../types";
 
 // --- Dates et saisons ---
 
@@ -240,6 +240,8 @@ export const STATUS_LABEL: Record<string, string> = {
 // --- MyAnimeList (page de l'anime) ---
 
 export const MAL_ORIGINS = ["https://myanimelist.net/*"];
+/** API d'AniList : publique, appelée depuis la page sans permission. */
+export const anilistService = (why: string): FeatureService => ({ site: "AniList", url: "https://graphql.anilist.co", why });
 export const malUrl = (id: number) => `https://myanimelist.net/anime/${id}`;
 
 /** Chiffres et infos MyAnimeList lus sur la page de l'anime. */
@@ -460,6 +462,7 @@ const MAL_ON: OptionCondition = { option: "source", values: ["both"] };
 export const animeInfo: FeatureDef = {
   id: "animeinfo",
   name: "Infos anime (AniList, MyAnimeList)",
+  tab: "Infos anime",
   description:
     "Fiche anime : une ligne par source (note, rang, popularité, diffusion, liens…). Sans correspondance sûre, propose l'anime le plus proche avant de charger.",
   css: true,
@@ -470,6 +473,7 @@ export const animeInfo: FeatureDef = {
     why: "Lire les infos de la page MyAnimeList de l'anime.",
     requires: MAL_ON,
   },
+  services: [anilistService("Trouver l'anime d'après son titre, puis lire ses infos.")],
   options: [
     {
       id: "source",
