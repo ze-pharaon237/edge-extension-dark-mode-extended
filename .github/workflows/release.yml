@@ -1,5 +1,5 @@
 # Publie une release (CRX signé) quand la version du manifest dépasse la dernière release.
-# Pour publier : augmenter "version" dans src/manifest.json, merger sur main.
+# Pour publier : voir VERSIONING.md (version augmentée dans la PR, release au merge sur main).
 name: Release
 
 on:
