@@ -71,6 +71,9 @@ Tout passe par Docker (Node 26) : rien à installer sur la machine.
   (`edge://extensions` → mode développeur → **Charger l'extension non empaquetée**).
   Le dossier est vidé à chaque build ; par sécurité, un dossier non vide qui ne vient pas
   d'un build est refusé.
+- **Build minifié** : JS, CSS, HTML et manifest minifiés, sans sourcemaps (le plus petit
+  CRX possible). Pour déboguer : `BUILD_DEBUG=1 ./build.sh` (ou `BUILD_DEBUG=1` dans
+  `.env.local`) garde le code lisible avec ses sourcemaps.
 - **Version** : uniquement dans `src/manifest.json`.
 - **Branches** : `develop` pour le travail ; `main` publie une release (signée, ajoutée au
   catalogue) quand la version du manifest augmente.
@@ -85,7 +88,7 @@ src/
   popup/ options/ ui/   interface (Preact)
   shared/               réglages, domaines, filtres (sites.ts), accès, logs
 tests/                  vitest
-build.mjs               esbuild + copie ; enveloppe le CSS des modules
+build.mjs               esbuild + minification ; enveloppe le CSS des modules
 ```
 
 **CSS d'un module** : chaque fichier `css/<fonctionnalité>.css` est enveloppé au build

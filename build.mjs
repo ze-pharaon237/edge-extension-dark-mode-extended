@@ -3,8 +3,11 @@
 //   - les pages HTML et le CSS de l'interface ;
 //   - le CSS des modules, enveloppé dans un sélecteur qui permet de le couper en direct
 //     (voir scopeCss) ;
-//   - public/ (icônes) et src/manifest.json tel quel (il porte la version).
-import { build } from "esbuild";
+//   - public/ (icônes) et src/manifest.json (il porte la version).
+//
+// Par défaut tout est minifié (JS, CSS, HTML, manifest), sans sourcemaps : le plus petit
+// CRX possible. BUILD_DEBUG=1 : code lisible et sourcemaps, pour déboguer.
+import { build, transform } from "esbuild";
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -12,6 +15,8 @@ const root = path.dirname(new URL(import.meta.url).pathname);
 const src = path.join(root, "src");
 const outDir = path.resolve(root, process.env.DIST_DIR || "./dist");
 const MARKER = ".dme-dist";
+const debug = process.env.BUILD_DEBUG === "1";
+const TARGET = "chrome120";
 
 const log = (msg) => console.log(`[build] ${msg}`);
 
@@ -61,10 +66,25 @@ function scopeCss(css, off) {
   return `:root:not(${off.map((a) => `[${a}]`).join(", ")}) {\n${css}\n}\n`;
 }
 
-async function writeScoped(from, to, off) {
-  const out = path.join(outDir, to);
+/** Écrit un CSS, minifié sauf en debug (imbrication gardée : Chrome 120 la comprend). */
+async function writeCss(out, css) {
   await mkdir(path.dirname(out), { recursive: true });
-  await writeFile(out, scopeCss(await readFile(from, "utf8"), off));
+  if (!debug) {
+    const r = await transform(css, { loader: "css", minify: true, target: TARGET, charset: "utf8", logLevel: "warning" });
+    css = r.code;
+  }
+  await writeFile(out, css);
+}
+
+/** HTML des pages : espaces entre balises retirés (les pages n'ont pas de texte en ligne). */
+async function writeHtml(out, html) {
+  await mkdir(path.dirname(out), { recursive: true });
+  if (!debug) html = html.replace(/>\s+</g, "><").trim();
+  await writeFile(out, html);
+}
+
+async function writeScoped(from, to, off) {
+  await writeCss(path.join(outDir, to), scopeCss(await readFile(from, "utf8"), off));
 }
 
 // CSS des modules -> modules/<module>/<fonctionnalité>.css, à partir de
@@ -89,9 +109,7 @@ async function buildModuleCss() {
         css = await readFile(path.join(cssDir, entry.name), "utf8");
       }
       const off = ["data-dme-off", `data-dme-off-${moduleId}`, `data-dme-off-${moduleId}-${featureId}`];
-      const out = path.join(outDir, "modules", moduleId, `${featureId}.css`);
-      await mkdir(path.dirname(out), { recursive: true });
-      await writeFile(out, scopeCss(css, off));
+      await writeCss(path.join(outDir, "modules", moduleId, `${featureId}.css`), scopeCss(css, off));
       count++;
     }
   }
@@ -101,7 +119,7 @@ async function buildModuleCss() {
 try {
   const started = Date.now();
   const manifest = JSON.parse(await readFile(path.join(src, "manifest.json"), "utf8"));
-  log(`version ${manifest.version} -> ${outDir}`);
+  log(`version ${manifest.version} -> ${outDir}${debug ? " (debug : non minifié, sourcemaps)" : ""}`);
   await prepareOutDir();
 
   await build({
@@ -112,18 +130,25 @@ try {
     outdir: outDir,
     bundle: true,
     format: "iife",
-    target: "chrome120",
+    target: TARGET,
     jsx: "automatic",
     jsxImportSource: "preact",
-    sourcemap: "linked",
+    minify: !debug,
+    sourcemap: debug ? "linked" : false,
+    // Textes en clair plutôt qu'en \uXXXX (plus court ; Chrome lit les scripts en UTF-8)
+    charset: "utf8",
+    // Notices de licence : déjà dans licenses/
+    legalComments: debug ? "inline" : "none",
     logLevel: "warning",
     define: { __VERSION__: JSON.stringify(manifest.version) },
   });
   log(`${Object.keys(entries).length} bundles`);
 
   for (const [from, to] of Object.entries(statics)) {
-    await mkdir(path.dirname(path.join(outDir, to)), { recursive: true });
-    await cp(path.join(src, from), path.join(outDir, to));
+    const text = await readFile(path.join(src, from), "utf8");
+    const out = path.join(outDir, to);
+    if (to.endsWith(".css")) await writeCss(out, text);
+    else await writeHtml(out, text);
   }
   log(`${await buildModuleCss()} fichier(s) CSS de module`);
   // Mode sombre générique : src/generic/css/<fichier>.css -> generic/<fichier>.css
@@ -132,7 +157,7 @@ try {
   }
 
   await cp(path.join(root, "public"), outDir, { recursive: true });
-  await cp(path.join(src, "manifest.json"), path.join(outDir, "manifest.json"));
+  await writeFile(path.join(outDir, "manifest.json"), debug ? JSON.stringify(manifest, null, 2) : JSON.stringify(manifest));
   // Licences des bibliothèques embarquées (MIT : la notice accompagne toute copie)
   await mkdir(path.join(outDir, "licenses"), { recursive: true });
   await cp(path.join(root, "node_modules", "darkreader", "LICENSE"), path.join(outDir, "licenses", "darkreader.txt"));
